@@ -1635,7 +1635,7 @@ root.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click',()=>
 <script>
 (function(){'use strict';
 const KEY='osrs-duo-equipment-repository-v1';
-const DEFAULT_UPGRADES=['Masori mask (f)','Masori mask'];
+const DEFAULT_UPGRADES=['Masori mask (f)','Masori mask','Soulreaper axe','Obligator','Scythe of vitur',"Inquisitor's mace"];
 const excluded=slot=>false;
 let data={owned:[],base:[],sprites:{}};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.owned)&&Array.isArray(saved.base)){data={...data,...saved}}}catch(e){}
@@ -1646,8 +1646,11 @@ if(data.sprites['Seeking dragon arrows']!==seekingDragonSprite){data.sprites['Se
 function seedAmmo(){let changed=false;for(const name of starterAmmo){if(!data.owned.includes(name)&&!data.base.some(x=>x.name===name)){data.owned.push(name);changed=true}}if(changed)save()}
 seedAmmo();
 const duoBatchItems={"Torva full helm": "helmet", "Torva platebody": "body", "Dragon defender": "offhand", "Avernic defender": "offhand", "Osmumten's fang": "weapon", "Inquisitor's plateskirt": "legs", "Ferocious gloves": "gloves", "Abyssal bludgeon": "weapon", "Emberlight": "weapon", "Dragon warhammer": "weapon", "Oathplate helm": "helmet", "Oathplate chest": "body", "Oathplate legs": "legs", "Zaryte crossbow": "weapon", "Twisted buckler": "offhand", "Armadyl chestplate": "body", "Kodai wand": "weapon", "Ancestral hat": "helmet", "Ancestral robe top": "body", "Ancestral robe bottom": "legs", "Virtus mask": "helmet", "Virtus robe legs": "legs", "Magus ring": "ring", "Occult necklace": "neck", "Confliction gauntlets": "gloves", "Ahrim's robetop": "body", "Infernal cape": "cape", "Toxic blowpipe": "weapon", "Amethyst darts": "ammunition", "Dragon darts": "ammunition", "Ruby dragon bolts (e)": "ammunition"};window.duoRepositorySlots=duoBatchItems;
+window.duoWantedSlots={'Masori mask (f)':'helmet','Masori mask':'helmet','Soulreaper axe':'weapon','Obligator':'weapon','Scythe of vitur':'weapon',"Inquisitor's mace":'weapon'};
+window.duoEquipmentNeeded=()=>['Masori mask (f)','Masori mask','Soulreaper axe','Obligator','Scythe of vitur',"Inquisitor's mace"].filter(n=>!window.duoEquipmentRepository?.isOwned(n));
 window.duoEquipmentRepository={
  data(){try{return JSON.parse(localStorage.getItem('osrs-duo-equipment-repository-v1')||'{}')||{}}catch(e){return {}}},
+ isOwned(name){const d=this.data();return (d.owned||[]).includes(name)||(d.base||[]).some(x=>x.name===name)||(window.duoRepositorySlots&&Object.hasOwn(window.duoRepositorySlots,name));},
  items(slot){const d=this.data(),slots={...window.duoRepositorySlots,...(d.slots||{})},names=new Set();
   for(const [name,kind] of Object.entries(window.duoRepositorySlots||{}))if(kind===slot)names.add(name);
   for(const entry of d.base||[])if(entry?.slot===slot&&entry.name)names.add(entry.name);
@@ -1710,7 +1713,7 @@ function render(){snapshot();const owned=ownedNames();
 window.duoRepositoryAdd=function(name){if(!name)return;
  const img=[...document.querySelectorAll('#tfa-gear .tfa-upgrade-option .tfa-upgrade-name img')].find(x=>x.alt===name);
  if(img)data.sprites[name]=img.src;
- if(!ownedNames().has(name))data.owned.push(name);save();render();
+ if(!ownedNames().has(name))data.owned.push(name);data.slots=data.slots||{};if(window.duoWantedSlots?.[name])data.slots[name]=window.duoWantedSlots[name];save();render();document.dispatchEvent(new CustomEvent('duo-repository-changed'));
 };
 // Record the initial loadout, not temporary DPS upgrade previews.
 snapshot();
@@ -1877,64 +1880,101 @@ document.addEventListener('click',e=>{if(!e.target.closest('.tfa-rich-select'))c
 </script><script>
 (function(){'use strict';
 const root=document.getElementById('tfa-guardian-dps');if(!root)return;
-const flying=document.getElementById('tfa-gear'),grounded=document.getElementById('tfa-zach-grounded-gear'),ryan=document.getElementById('tfa-ryan-gear');
-const KEY='osrs-tfa-zach-flying-cleared-v1';
-let cleared={};try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(saved&&typeof saved==='object')cleared=saved}catch(e){}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(cleared))}catch(e){}}
-function refreshFlying(){if(!flying)return;flying.querySelectorAll('button[data-gear-slot]').forEach(slot=>{
- const key=slot.dataset.gearSlot;slot.classList.toggle('tfa-cleared-flying',!!cleared[key]);
- let placeholder=slot.querySelector('.tfa-cleared-label');
- if(cleared[key]&&!placeholder){placeholder=document.createElement('span');placeholder.className='tfa-cleared-label';placeholder.textContent='Empty';slot.append(placeholder)}
- if(!cleared[key]&&placeholder)placeholder.remove();
- });}
-function addClear(slot){if(slot.querySelector('.tfa-slot-clear'))return;const key=slot.dataset.gearSlot;if(!key)return;
- const x=document.createElement('span');x.className='tfa-slot-clear';x.textContent='×';x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label','Clear '+key+' slot');x.title='Clear '+key;
- function clear(e){e.preventDefault();e.stopPropagation();if(slot.closest('#tfa-ryan-gear'))window.tfaClearRyanSlot?.(key);
- else if(slot.closest('#tfa-zach-grounded-gear'))window.tfaClearZachGroundedSlot?.(key);
- else if(slot.closest('#tfa-gear')){cleared[key]=true;store();refreshFlying()}
- update();}
- x.addEventListener('click',clear);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){clear(e)}});slot.append(x);
+for(const id of ['tfa-zach-grounded-gear','tfa-ryan-gear']){
+ const grid=document.getElementById(id);if(!grid)continue;
+ const add=()=>grid.querySelectorAll('button[data-gear-slot]').forEach(slot=>{
+  if(slot.querySelector('.tfa-slot-clear'))return;
+  const key=slot.dataset.gearSlot,x=document.createElement('span');x.className='tfa-slot-clear';x.textContent='×';x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-label','Clear '+key+' slot');
+  const clear=e=>{e.preventDefault();e.stopPropagation();if(id==='tfa-ryan-gear')window.tfaClearRyanSlot?.(key);else window.tfaClearZachGroundedSlot?.(key);};
+  x.addEventListener('click',clear);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')clear(e)});slot.append(x);
+ });
+ add();let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;add()})}).observe(grid,{childList:true,subtree:true});
 }
-function update(){refreshFlying();for(const grid of [flying,grounded,ryan]){if(!grid)continue;
- grid.querySelectorAll('button[data-gear-slot]').forEach(slot=>{
- addClear(slot);const key=slot.dataset.gearSlot;
- const hasItem=grid===flying?!cleared[key]&&!!slot.title&&!slot.title.startsWith('Empty'):grid===grounded?!!slot.title&&!slot.title.startsWith('Empty'):slot.classList.contains('equipped');
- const x=slot.querySelector('.tfa-slot-clear');if(x)x.hidden=!hasItem;
- });}}
-// Existing loadout rendering recreates slot children. Reattach only the small clear controls after rendering.
-const observer=new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;update()})});
-let pending=false;
-for(const grid of [flying,grounded,ryan])if(grid)observer.observe(grid,{childList:true,subtree:true});
-// A cleared Flying slot opens the owned-item picker, never the old upgrade popup.
-const flyingPicker=document.createElement('div');flyingPicker.className='tfa-flying-owned-picker';flyingPicker.hidden=true;flying?.append(flyingPicker);
-function closeFlyingPicker(){flyingPicker.hidden=true;flyingPicker.replaceChildren()}
-function ownedForFlying(slot){
- const weapon=flying?.querySelector('button[data-gear-slot="weapon"]')?.title||'';
- return window.duoEquipmentRepository.items(slot).filter(n=>window.duoEquipmentRepository.compatible(n,slot,weapon));
-}
-function showFlyingOwned(slot){closeFlyingPicker();const key=slot.dataset.gearSlot;const names=ownedForFlying(key);
- const rect=slot.getBoundingClientRect(),box=flying.getBoundingClientRect();
- flyingPicker.style.left=Math.max(0,Math.min(rect.left-box.left,box.width-270))+'px';
- flyingPicker.style.top=(rect.bottom-box.top+6)+'px';
- if(!names.length){const empty=document.createElement('p');empty.textContent='No owned equipment for this slot.';flyingPicker.append(empty)}
- names.forEach(name=>{const card=document.createElement('button');card.type='button';card.className='tfa-upgrade-option tfa-owned-equipment-card';
- const label=document.createElement('div');label.className='tfa-upgrade-label';label.textContent='OWNED · DUO REPOSITORY';card.append(label);
- const src=window.duoEquipmentRepository.sprite(name);if(src){const img=document.createElement('img');img.src=src;img.alt='';img.className='tfa-owned-picker-icon';card.append(img)}
- const title=document.createElement('strong');title.textContent=name;card.append(title);
- const footer=document.createElement('span');footer.className='tfa-owned-equipment-footer';footer.textContent='Equip Item';card.append(footer);
- card.addEventListener('click',e=>{e.stopPropagation();cleared[key]=false;store();
- const visual=slot.querySelector('.tfa-gear-item-name');if(visual){visual.replaceChildren();if(src){const img=document.createElement('img');img.src=src;img.alt=name;visual.append(img)}else visual.textContent=name}
- slot.title=name;slot.setAttribute('aria-label',key+': '+name);closeFlyingPicker();refreshFlying();update()});
- flyingPicker.append(card)});
- flyingPicker.hidden=false;
-}
-flying?.addEventListener('click',e=>{const slot=e.target.closest('button[data-gear-slot]');if(!slot||!cleared[slot.dataset.gearSlot])return;
- if(e.target.closest('.tfa-slot-clear'))return;e.preventDefault();e.stopImmediatePropagation();showFlyingOwned(slot)},true);
-document.addEventListener('click',e=>{if(!flyingPicker.contains(e.target)&&!e.target.closest('#tfa-gear button[data-gear-slot]'))closeFlyingPicker()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFlyingPicker()});
+})();
+</script><style>
+#tfa-gear .tfa-needed-picker{position:absolute;z-index:250;width:290px;max-width:calc(100% - 12px);max-height:440px;overflow:auto;padding:12px;border:1px solid #e8c46c;border-radius:10px;background:#242129;color:#f3e9d5;box-shadow:0 14px 34px #0009}
+#tfa-gear .tfa-needed-picker[hidden]{display:none}
+#tfa-gear .tfa-needed-option{display:block;width:100%;padding:10px;margin:7px 0;background:#322b2a;color:#f3e9d5;border:1px solid #73614c;border-radius:8px;text-align:left;cursor:pointer}
+#tfa-gear .tfa-needed-option:hover{border-color:#e8c46c}
+#tfa-gear .tfa-needed-row{display:flex;align-items:center;gap:10px}
+#tfa-gear .tfa-needed-row img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+#tfa-gear .tfa-needed-add{display:block;box-sizing:border-box;width:100%;height:20px;min-height:0;margin:5px 0 0;padding:2px 0;border:0;border-top:1px solid #685b4d;border-radius:0;background:transparent;color:#b7a98a;font-size:9px;font-weight:400;line-height:14px;cursor:pointer;text-align:center}
+#tfa-gear .tfa-needed-add:hover{color:#f3d58d}
+/* Override the 96px minimum inherited from the equipment grid button rule. */
+#tfa-guardian-dps #tfa-gear .tfa-needed-picker button.tfa-needed-add{display:block!important;box-sizing:border-box!important;width:100%!important;height:20px!important;min-height:20px!important;max-height:20px!important;flex:0 0 20px!important;padding:1px 0!important;margin:4px 0 0!important;line-height:16px!important;font-size:9px!important;border:0!important;border-top:1px solid #685b4d!important;background:transparent!important;border-radius:0!important;color:#b7a98a!important;text-align:center!important}
+#tfa-guardian-dps #tfa-gear .tfa-needed-picker button.tfa-needed-row{min-height:0!important;height:auto!important;padding:0!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important}
 
-document.addEventListener('tfa-gear-cleared',update);
-root.querySelectorAll('[data-phase],#tfa-tab-zach,#tfa-tab-ryan').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(update)));
-update();
+#tfa-gear .tfa-needed-picker p{margin:8px 0;color:#d4c8b4}
+</style><script>
+(function(){'use strict';
+const grid=document.getElementById('tfa-gear');if(!grid)return;
+const EQUIPPED='osrs-tfa-zach-flying-equipped-v2',CLEARED='osrs-tfa-zach-flying-cleared-v1';
+const legacyKey='osrs-tfa-zach-flying-equipped-v1';
+const baseline={};grid.querySelectorAll('button[data-gear-slot]').forEach(slot=>{const name=slot.title;if(name&&!name.startsWith('Empty'))baseline[slot.dataset.gearSlot]=name});
+const BASELINE_OWNED={helmet:['Armadyl helmet'],body:['Masori body (f)'],legs:['Masori chaps (f)'],weapon:['Twisted bow'],boots:['Avernic treads (max)'],gloves:['Zaryte vambraces'],cape:['Blessed quiver'],neck:['Necklace of rupture'],ring:['Ultor ring'],ammunition:['Seeking amethyst arrows']};
+function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){return {}}}
+let equipped={...read(legacyKey),...read(EQUIPPED)},cleared=read(CLEARED);
+const picker=document.createElement('div');picker.className='tfa-needed-picker';picker.hidden=true;grid.append(picker);
+let active=null;
+function save(){try{localStorage.setItem(EQUIPPED,JSON.stringify(equipped));localStorage.setItem(CLEARED,JSON.stringify(cleared))}catch(e){}}
+function sprite(name){return window.duoEquipmentRepository?.sprite(name)||window.tfaOriginalItemSprites?.[name]||''}
+function owned(key){const repo=window.duoEquipmentRepository;return [...new Set([...(BASELINE_OWNED[key]||[]),...(repo?.items(key)||[]).filter(n=>repo.isOwned(n))])].sort((a,b)=>a.localeCompare(b))}
+// Guardian-only combat-style filtering. Slot and combat style are independent.
+// Only explicitly classified items are compared; neutral accessories stay eligible.
+const COMBAT_STYLES={
+ 'Twisted bow':'ranged','Bow of faerdhinen':'ranged','Zaryte crossbow':'ranged','Toxic blowpipe':'ranged','Dragon hunter crossbow':'ranged',
+ 'Abyssal bludgeon':'melee','Soulreaper axe':'melee','Obligator':'melee','Scythe of vitur':'melee',"Inquisitor's mace":'melee',"Osmumten's fang":'melee','Emberlight':'melee','Dragon warhammer':'melee',
+ "Tumeken's shadow":'magic','Sanguinesti staff':'magic','Trident of the swamp':'magic','Kodai wand':'magic',
+ 'Armadyl helmet':'ranged','Masori mask':'ranged','Masori mask (f)':'ranged','Masori body (f)':'ranged','Masori chaps (f)':'ranged','Zaryte vambraces':'ranged',
+ 'Torva full helm':'melee','Torva platebody':'melee','Torva platelegs':'melee',"Inquisitor's hauberk":'melee',"Inquisitor's plateskirt":'melee',"Inquisitor's great helm":'melee',
+ 'Ancestral robe top':'magic','Ancestral robe bottom':'magic','Ancestral hat':'magic',
+ // Mixed-purpose equipment is not restricted by style in this Guardian version.
+ 'Blessed quiver':'neutral','Necklace of rupture':'neutral','Ultor ring':'neutral','Seeking amethyst arrows':'ranged','Seeking dragon arrows':'ranged',
+ 'Avernic treads (max)':'neutral','Ferocious gloves':'melee','Primordial boots':'melee','Infernal cape':'melee','Avernic defender':'melee','Dragon defender':'melee'
+};
+function combatStyle(name){return COMBAT_STYLES[name]||'unclassified'}
+function wanted(key){
+ const current=equipped[key]||baseline[key]||'';
+ const currentStyle=combatStyle(current);
+ return (window.duoEquipmentNeeded?.()||[]).filter(name=>{
+  if(window.duoWantedSlots?.[name]!==key)return false;
+  const candidateStyle=combatStyle(name);
+  // Neutral gear remains usable across styles; unknowns are not guessed.
+  return currentStyle==='neutral'||candidateStyle==='neutral'||(currentStyle!=='unclassified'&&candidateStyle===currentStyle);
+ });
+}
+function close(){picker.hidden=true;picker.replaceChildren();active=null}
+function display(slot){const key=slot.dataset.gearSlot,empty=!!cleared[key];let name=equipped[key]||(!empty?baseline[key]:null);
+ slot.classList.toggle('tfa-cleared-flying',empty);
+ slot.querySelectorAll('.tfa-cleared-label').forEach(x=>x.remove());
+ let visual=slot.querySelector('.tfa-gear-item-name');
+ if(!visual){visual=document.createElement('span');visual.className='tfa-gear-item-name';slot.append(visual)}
+ if(empty){const label=document.createElement('span');label.className='tfa-cleared-label';label.textContent='Empty';slot.append(label);slot.title='Empty '+key;}
+ else if(name){visual.replaceChildren();const src=sprite(name);if(src){const img=document.createElement('img');img.src=src;img.alt=name;visual.append(img)}else visual.textContent=name;slot.title=name;slot.setAttribute('aria-label',key+': '+name)}
+ const stats=slot.querySelector('.tfa-item-stats');if(stats)stats.hidden=!!equipped[key];
+ let x=slot.querySelector('.tfa-slot-clear');if(!x){x=document.createElement('span');x.className='tfa-slot-clear';x.setAttribute('role','button');x.tabIndex=0;slot.append(x)}
+ x.textContent='×';x.title='Clear '+key;x.setAttribute('aria-label','Clear '+key+' slot');x.hidden=empty||!name;
+}
+function clear(slot){const key=slot.dataset.gearSlot;cleared[key]=true;delete equipped[key];save();display(slot);close()}
+function equip(slot,name){const key=slot.dataset.gearSlot;equipped[key]=name;cleared[key]=false;save();display(slot);close()}
+function open(slot){close();active=slot;const key=slot.dataset.gearSlot,empty=!!cleared[key];const names=empty?owned(key):wanted(key);
+ const r=slot.getBoundingClientRect(),g=grid.getBoundingClientRect();picker.style.left=Math.max(0,Math.min(r.left-g.left,Math.max(0,g.width-290)))+'px';picker.style.top=(r.bottom-g.top+6)+'px';
+ const badge=document.createElement('div');badge.className='tfa-upgrade-status';badge.textContent=empty?'OWNED EQUIPMENT':'AVAILABLE UPGRADES';picker.append(badge);
+ if(!names.length){const msg=document.createElement('p');msg.textContent='NO EQUIPMENT AVAILABLE';picker.append(msg)}
+ names.forEach(name=>{const card=document.createElement('div');card.className='tfa-needed-option';const row=document.createElement('button');row.type='button';row.className='tfa-needed-row';row.style.cssText='width:100%;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer';const src=sprite(name);if(src){const img=document.createElement('img');img.src=src;img.alt='';row.append(img)}const title=document.createElement('strong');title.textContent=name;row.append(title);row.addEventListener('click',e=>{e.stopPropagation();equip(slot,name)});card.append(row);
+ if(!empty){const add=document.createElement('button');add.type='button';add.className='tfa-needed-add';add.textContent='Add to Repository';add.addEventListener('click',e=>{e.stopPropagation();window.duoRepositoryAdd?.(name);if(active)open(active)});card.append(add)}picker.append(card)});
+ picker.hidden=false;
+}
+// One capture-phase controller owns ALL Flying slot interactions, including X.
+document.addEventListener('click',e=>{
+ const x=e.target.closest('#tfa-gear .tfa-slot-clear');if(x){const slot=x.closest('button[data-gear-slot]');if(slot){e.preventDefault();e.stopImmediatePropagation();clear(slot)}return}
+ if(picker.contains(e.target))return;
+ const slot=e.target.closest('#tfa-gear button[data-gear-slot]');if(slot){if(slot.disabled)return;e.preventDefault();e.stopImmediatePropagation();open(slot);return}
+ if(!e.target.closest('#tfa-gear'))close();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(e.key!=='Enter'&&e.key!==' ')return;const x=e.target.closest('#tfa-gear .tfa-slot-clear');if(x){e.preventDefault();e.stopImmediatePropagation();clear(x.closest('button[data-gear-slot]'));return}const slot=e.target.closest('#tfa-gear button[data-gear-slot]');if(slot){e.preventDefault();e.stopImmediatePropagation();open(slot)}},true);
+document.addEventListener('duo-repository-changed',()=>{if(active)open(active)});
+// Initial render, no competing mutation observer that can overwrite user choices.
+grid.querySelectorAll('button[data-gear-slot]').forEach(display);
 })();
 </script></body></html>
