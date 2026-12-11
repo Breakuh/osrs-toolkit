@@ -1716,6 +1716,34 @@ function calculatePlayerDamage(maxHit,accuracy,hp,seconds,minSuccessfulHit=1){
  }
  return {dps:expected/interval,ttk:attacks[health]*interval};
 }
+// Expected normal-attack DPS with a health-dependent Ruby Blood Forfeit proc.
+// The proc replaces normal damage, 6.6% chance on successful hit (Hard Kandarin),
+// deals floor(22% current enemy HP), capped at 110 (Zaryte passive).
+// Average DPS shown is expected damage per attack at FULL enemy HP;
+// TTK integrates declining Ruby damage over all remaining HP states.
+function calculateZaryteRubyPhase(maxHit,accuracy,hp){
+ const procChance=.066,seconds=3;
+ const normalChance=1-procChance;
+ const max=Math.max(0,Math.floor(maxHit));
+ const hit=Math.max(0,Math.min(1,accuracy));
+ const fullProc=Math.min(110,Math.floor(hp*.22));
+ const normalMean=(max*(max+1)/2+1)/(max+1);
+ const fullExpected=hit*(normalChance*normalMean+procChance*fullProc);
+ const attacks=new Float64Array(hp+1);
+ for(let remaining=1;remaining<=hp;remaining++){
+  const procDamage=Math.min(110,Math.floor(remaining*.22));
+  const effectiveProc=Math.max(1,procDamage);
+  let numerator=1;
+  const each=hit*normalChance/(max+1);
+  for(let roll=0;roll<=max;roll++){
+   const damage=Math.max(1,roll);
+   numerator+=each*attacks[Math.max(0,remaining-damage)];
+  }
+  numerator+=hit*procChance*attacks[Math.max(0,remaining-effectiveProc)];
+  attacks[remaining]=hit>0?numerator/hit:Infinity;
+ }
+ return {dps:fullExpected/seconds,ttk:attacks[hp]*seconds};
+}
 function calculateBlowpipePhase(maxHit,accuracy,hp){
  return calculatePlayerDamage(maxHit,accuracy,hp,1.2,1);
 }
@@ -1757,6 +1785,28 @@ function update(){
   const accuracy=hitChance(attackRoll,lightDefenceRoll);
   const maxHit=Math.floor(.5+effectiveRangedStrength()*(rangedStrengthBonus+64)/640);
   const result=calculateBlowpipePhase(maxHit,accuracy,550);
+  root.querySelector('#tfa-max-hit').textContent=String(maxHit);
+  root.querySelector('#tfa-accuracy').textContent=(accuracy*100).toFixed(2)+'%';
+  root.querySelector('#tfa-dps-value').textContent=result.dps.toFixed(3);
+  root.querySelector('#tfa-ttk-value').textContent=result.ttk.toFixed(1)+'s';
+  return;
+ }
+ // Zaryte crossbow + enchanted ruby dragon bolts: normal Rapid attacks only.
+ // Assumptions: 99 Ranged, existing verified Tbow reference armour, Rigour,
+ // Divine ranging potion, charged Blessed quiver with bolts stored, Hard Kandarin Diary.
+ // Ruby proc is modeled on successful attacks; special attacks are NOT included.
+ if(!grounded&&gear.weapon==='Zaryte crossbow'){
+  if(gear.ammunition!=='Ruby dragon bolts (e)'||!helmetBonuses[gear.helmet]){
+   for(const id of ['tfa-max-hit','tfa-accuracy','tfa-dps-value','tfa-ttk-value'])root.querySelector('#'+id).textContent='Pending';
+   return;
+  }
+  const rangedAttackBonus=251-70-20+110+helmetBonuses[gear.helmet].accuracy-10;
+  const rangedStrengthBonus=98-20-55+122+helmetBonuses[gear.helmet].strength;
+  const attackRoll=effectiveAttack()*(rangedAttackBonus+64);
+  const heavyDefenceRoll=(260+9)*(50+64);
+  const accuracy=hitChance(attackRoll,heavyDefenceRoll);
+  const maxHit=Math.floor(.5+effectiveRangedStrength()*(rangedStrengthBonus+64)/640);
+  const result=calculateZaryteRubyPhase(maxHit,accuracy,550);
   root.querySelector('#tfa-max-hit').textContent=String(maxHit);
   root.querySelector('#tfa-accuracy').textContent=(accuracy*100).toFixed(2)+'%';
   root.querySelector('#tfa-dps-value').textContent=result.dps.toFixed(3);
