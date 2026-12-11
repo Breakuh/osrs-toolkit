@@ -1721,28 +1721,35 @@ function calculatePlayerDamage(maxHit,accuracy,hp,seconds,minSuccessfulHit=1){
 // deals floor(22% current enemy HP), capped at 110 (Zaryte passive).
 // Average DPS shown is expected damage per attack at FULL enemy HP;
 // TTK integrates declining Ruby damage over all remaining HP states.
+// Zaryte + enchanted ruby dragon bolts, normal attacks only.
+// Blood Forfeit rolls independently of the normal attack accuracy check.
+// A proc replaces the ordinary hit, deals 22% of current NPC HP capped at 110,
+// and can therefore hit when the ordinary accuracy roll would have missed.
 function calculateZaryteRubyPhase(maxHit,accuracy,hp){
  const procChance=.066,seconds=3;
- const normalChance=1-procChance;
  const max=Math.max(0,Math.floor(maxHit));
  const hit=Math.max(0,Math.min(1,accuracy));
- const fullProc=Math.min(110,Math.floor(hp*.22));
+ const health=Math.max(0,Math.floor(hp));
+ const normalChance=1-procChance;
  const normalMean=(max*(max+1)/2+1)/(max+1);
- const fullExpected=hit*(normalChance*normalMean+procChance*fullProc);
- const attacks=new Float64Array(hp+1);
- for(let remaining=1;remaining<=hp;remaining++){
-  const procDamage=Math.min(110,Math.floor(remaining*.22));
-  const effectiveProc=Math.max(1,procDamage);
+ const fullProc=Math.min(110,Math.floor(health*.22));
+ const fullExpected=normalChance*hit*normalMean+procChance*fullProc;
+ const attacks=new Float64Array(health+1);
+ const normalRollProbability=normalChance*hit/(max+1);
+ const normalMissProbability=normalChance*(1-hit);
+ for(let remaining=1;remaining<=health;remaining++){
+  const procDamage=fullProc; // Wiki-style TTK holds the initial proc damage fixed.
   let numerator=1;
-  const each=hit*normalChance/(max+1);
+  let zeroProbability=normalMissProbability;
   for(let roll=0;roll<=max;roll++){
    const damage=Math.max(1,roll);
-   numerator+=each*attacks[Math.max(0,remaining-damage)];
+   numerator+=normalRollProbability*attacks[Math.max(0,remaining-damage)];
   }
-  numerator+=hit*procChance*attacks[Math.max(0,remaining-effectiveProc)];
-  attacks[remaining]=hit>0?numerator/hit:Infinity;
+  if(procDamage>0)numerator+=procChance*attacks[Math.max(0,remaining-procDamage)];
+  else zeroProbability+=procChance;
+  attacks[remaining]=numerator/(1-zeroProbability);
  }
- return {dps:fullExpected/seconds,ttk:attacks[hp]*seconds};
+ return {dps:fullExpected/seconds,ttk:attacks[health]*seconds,maximum:Math.max(max,fullProc)};
 }
 function calculateBlowpipePhase(maxHit,accuracy,hp){
  return calculatePlayerDamage(maxHit,accuracy,hp,1.2,1);
@@ -1807,7 +1814,7 @@ function update(){
   const accuracy=hitChance(attackRoll,heavyDefenceRoll);
   const maxHit=Math.floor(.5+effectiveRangedStrength()*(rangedStrengthBonus+64)/640);
   const result=calculateZaryteRubyPhase(maxHit,accuracy,550);
-  root.querySelector('#tfa-max-hit').textContent=String(maxHit);
+  root.querySelector('#tfa-max-hit').textContent=String(result.maximum);
   root.querySelector('#tfa-accuracy').textContent=(accuracy*100).toFixed(2)+'%';
   root.querySelector('#tfa-dps-value').textContent=result.dps.toFixed(3);
   root.querySelector('#tfa-ttk-value').textContent=result.ttk.toFixed(1)+'s';
