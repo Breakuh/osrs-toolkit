@@ -1972,11 +1972,26 @@ const EQUIPPED='osrs-tfa-zach-flying-equipped-v2',CLEARED='osrs-tfa-zach-flying-
 const legacyKey='osrs-tfa-zach-flying-equipped-v1';
 const baseline={};grid.querySelectorAll('button[data-gear-slot]').forEach(slot=>{const name=slot.title;if(name&&!name.startsWith('Empty'))baseline[slot.dataset.gearSlot]=name});
 const BASELINE_OWNED={helmet:['Armadyl helmet'],body:['Masori body (f)'],legs:['Masori chaps (f)'],weapon:['Twisted bow'],boots:['Avernic treads (max)'],gloves:['Zaryte vambraces'],cape:['Blessed quiver'],neck:['Necklace of rupture'],ring:['Ultor ring'],ammunition:['Seeking amethyst arrows']};
-function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){return {}}}
-let equipped={...read(legacyKey),...read(EQUIPPED)},cleared=read(CLEARED);
+// Fix #5: one authoritative saved record for Zach's Flying equipment.
+const STATE_KEY='osrs-tfa-zach-flying-loadout-v3';
+function read(key){try{const d=JSON.parse(localStorage.getItem(key)||'null');return d&&typeof d==='object'&&!Array.isArray(d)?d:{} }catch(e){return {}}}
+const savedState=read(STATE_KEY);
+const knownSlots=new Set(grid.querySelectorAll('button[data-gear-slot]'));
+const slotNames=new Set([...knownSlots].map(slot=>slot.dataset.gearSlot));
+function validNames(source){const result={};for(const [slot,name] of Object.entries(source||{}))if(slotNames.has(slot)&&typeof name==='string'&&name.trim()&&!name.startsWith('Empty'))result[slot]=name;return result}
+function validCleared(source){const result={};for(const [slot,value] of Object.entries(source||{}))if(slotNames.has(slot)&&value===true)result[slot]=true;return result}
+const migrated=Object.prototype.hasOwnProperty.call(savedState,'version')&&savedState.version===3;
+let equipped=validNames(migrated?savedState.equipped:{...read(legacyKey),...read(EQUIPPED)});
+let cleared=validCleared(migrated?savedState.cleared:read(CLEARED));
+// A cleared slot wins over any previously saved or original baseline item.
+for(const slot of Object.keys(cleared))delete equipped[slot];
 const picker=document.createElement('div');picker.className='tfa-needed-picker';picker.hidden=true;grid.append(picker);
 let active=null;
-function save(){try{localStorage.setItem(EQUIPPED,JSON.stringify(equipped));localStorage.setItem(CLEARED,JSON.stringify(cleared))}catch(e){}}
+function save(){
+ for(const slot of Object.keys(cleared))if(cleared[slot])delete equipped[slot];
+ try{localStorage.setItem(STATE_KEY,JSON.stringify({version:3,equipped,cleared}))}
+ catch(e){console.warn('Could not save Zach Flying loadout',e)}
+}
 function sprite(name){return window.duoEquipmentRepository?.sprite(name)||window.tfaOriginalItemSprites?.[name]||''}
 function owned(key){
  const repo=window.duoEquipmentRepository;
@@ -2104,6 +2119,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(e.key!=='Enter'&&e.key!==' ')return;const x=e.target.closest('#tfa-gear .tfa-slot-clear');if(x){e.preventDefault();e.stopImmediatePropagation();clear(x.closest('button[data-gear-slot]'));return}const slot=e.target.closest('#tfa-gear button[data-gear-slot]');if(slot){e.preventDefault();e.stopImmediatePropagation();open(slot)}},true);
 document.addEventListener('duo-repository-changed',()=>{if(active)open(active)});
+if(!migrated)save();
 // Initial render, no competing mutation observer that can overwrite user choices.
 grid.querySelectorAll('button[data-gear-slot]').forEach(display);
 reconcileFlyingOffhand();
