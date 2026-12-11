@@ -1685,22 +1685,42 @@ const attackSeconds=5*.6; // Twisted bow on Rapid
 // Phase results are recomputed whenever the helmet preview changes.
 // Grounded first-pass: 260 base Defence, +50 ranged defence; unlike the flying
 // phase, assume standard effective Defence = current Defence + 8. Needs Wiki check.
-function calculatePhase(maxHit,accuracy,hp,seconds=attackSeconds,minHit=ammoBonuses[selectedAmmo].minHit){
- const distribution=new Float64Array(maxHit+1);
- distribution[0]=1-accuracy;
+// Blowpipe normal hits use a minimum successful hit of 1, while a miss remains 0.
+// Rolls are uniformly distributed from 0 through maxHit inclusive.
+// Shared normal-hit distribution for all player combat styles.
+// A miss deals 0. A successful hit rolls 0..maxHit inclusive, then applies
+// the normal minimum of 1 or a higher weapon/ammunition-specific minimum.
+// Future melee and magic calculators must use this function rather than
+// implementing their own minimum-hit arithmetic.
+function calculatePlayerDamage(maxHit,accuracy,hp,seconds,minSuccessfulHit=1){
+ const maximum=Math.max(0,Math.floor(Number(maxHit)||0));
+ const chance=Math.min(1,Math.max(0,Number(accuracy)||0));
+ const health=Math.max(0,Math.floor(Number(hp)||0));
+ const interval=Number(seconds)>0?Number(seconds):1.2;
+ const minimum=Math.max(1,Math.floor(Number(minSuccessfulHit)||1));
+ const distribution=new Float64Array(Math.max(maximum,minimum)+1);
+ distribution[0]=1-chance;
  let expected=0;
- for(let roll=0;roll<=maxHit;roll++){
-  const damage=Math.max(minHit,roll);
-  distribution[damage]+=accuracy/(maxHit+1);
-  expected+=damage*accuracy/(maxHit+1);
+ for(let roll=0;roll<=maximum;roll++){
+  const damage=Math.max(minimum,roll),probability=chance/(maximum+1);
+  distribution[damage]+=probability;
+  expected+=damage*probability;
  }
- const attacks=new Float64Array(hp+1);
- for(let remaining=1;remaining<=hp;remaining++){
+ const attacks=new Float64Array(health+1);
+ if(distribution[0]>=1)return {dps:0,ttk:Infinity};
+ for(let remaining=1;remaining<=health;remaining++){
   let numerator=1;
-  for(let damage=1;damage<distribution.length;damage++)numerator+=distribution[damage]*attacks[Math.max(0,remaining-damage)];
+  for(let damage=1;damage<distribution.length;damage++)
+   numerator+=distribution[damage]*attacks[Math.max(0,remaining-damage)];
   attacks[remaining]=numerator/(1-distribution[0]);
  }
- return {dps:expected/seconds,ttk:attacks[hp]*seconds};
+ return {dps:expected/interval,ttk:attacks[health]*interval};
+}
+function calculateBlowpipePhase(maxHit,accuracy,hp){
+ return calculatePlayerDamage(maxHit,accuracy,hp,1.2,1);
+}
+function calculatePhase(maxHit,accuracy,hp,seconds=attackSeconds,minHit=ammoBonuses[selectedAmmo].minHit){
+ return calculatePlayerDamage(maxHit,accuracy,hp,seconds,minHit);
 }
 let phase='flying';const select=root.querySelector('#tfa-dwh-hits');
 function update(){
@@ -1736,7 +1756,7 @@ function update(){
   const lightDefenceRoll=(260+9)*(55+64); // Flying Guardian Light ranged defence, no reductions.
   const accuracy=hitChance(attackRoll,lightDefenceRoll);
   const maxHit=Math.floor(.5+effectiveRangedStrength()*(rangedStrengthBonus+64)/640);
-  const result=calculatePhase(maxHit,accuracy,550,1.2,0);
+  const result=calculateBlowpipePhase(maxHit,accuracy,550);
   root.querySelector('#tfa-max-hit').textContent=String(maxHit);
   root.querySelector('#tfa-accuracy').textContent=(accuracy*100).toFixed(2)+'%';
   root.querySelector('#tfa-dps-value').textContent=result.dps.toFixed(3);
