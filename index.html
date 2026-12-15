@@ -1608,10 +1608,13 @@ window.ToaDropModel={
 @media(max-width:760px){.toa-pp-grid,.tobr-pp-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.toa-pp-stats,.tobr-pp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style id="raid-header-v10">
+/* v10: raid page headers blend into the page background (no grey block) */
+html body #toa .section-head,html body #tob .section-head{background:transparent!important;padding:6px 0 12px!important}
+</style>
 <script>
-/* Per-player dry streak engine shared by ToA and ToB (v8). */
+/* Per-player dry streak engine shared by ToA and ToB (v8/v9). */
 window.OSRSPerPlayerDry=function(list,opts){
- // list: chronological sessions; opts.inSession(s,who)->bool, opts.perRaid(s,who)->expected purples per raid for that player
  const out={};
  for(const who of ['zach','ryan']){
   let dry=0,exp=0,longest=0,unknown=false,got=0,expT=0,raids=0,last='—',anyMissing=false;
@@ -1622,7 +1625,6 @@ window.OSRSPerPlayerDry=function(list,opts){
    const mine=drops.map((d,i)=>[d,by[i]||opts.fallback(s)]).filter(x=>x[1]===who);
    if(!mine.length){dry+=n;exp+=n*p;longest=Math.max(longest,dry);continue}
    got+=mine.length;last=mine[mine.length-1][0];
-   // "Last purple on raid #" belongs to the session's final purple; it is exact for this player only if that purple was theirs.
    const pos=Number(s.lastDropRaid),lastIsMine=(by[drops.length-1]||opts.fallback(s))===who,exact=lastIsMine&&Number.isInteger(pos)&&pos>=1&&pos<=n;
    if(exact){longest=Math.max(longest,dry+pos-1);dry=n-pos;exp=dry*p;unknown=false}
    else{longest=Math.max(longest,dry);dry=0;exp=0;unknown=true;anyMissing=true}
@@ -1632,26 +1634,6 @@ window.OSRSPerPlayerDry=function(list,opts){
  }
  out.unassigned=list.reduce((a,s)=>a+(Array.isArray(s.drops)?s.drops.filter((d,i)=>!((Array.isArray(s.by)&&s.by[i])||opts.fallback(s))).length:0),0);
  return out;
-};
-window.OSRSRenderPerPlayer=function(box,res,icons,cls){
- if(!box)return;
- const name={zach:'Zach',ryan:'Ryan'};
- const driest=res.zach.exp===res.ryan.exp?null:(res.zach.exp>res.ryan.exp?'zach':'ryan');
- const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- window.OSRSLongestHolder(cls,res);
- box.innerHTML=['zach','ryan'].map(w=>{const r=res[w],pre=r.unknown?'≥ ':'';
-  const odds=r.exp>0?Math.exp(-r.exp):1; // chance of going at least this dry
-  const oddsTxt=r.exp>0?(odds<0.5?'1 in '+(1/odds).toFixed(odds<0.1?0:1):Math.round(odds*100)+'%'):'—';
-  const ic=icons[r.last]?`<img alt="" src="${icons[r.last]}">`:'';
-  return `<div class="${cls}-pp-card${driest===w&&r.raids?' is-driest':''}"><div class="${cls}-pp-head"><span>${name[w]}</span>${driest===w&&r.raids&&r.exp>0?`<em>Driest</em>`:''}</div>
-  <div class="${cls}-pp-stats">
-   <div><small>Dry Streak</small><strong>${r.raids?(r.unknown&&r.dry===0?'Unknown':pre+r.dry):'—'}</strong></div>
-   <div><small>Expected in Streak</small><strong>${r.raids?pre+r.exp.toFixed(2):'—'}</strong></div>
-   <div><small>Odds This Dry</small><strong>${r.raids&&!r.unknown?oddsTxt:'—'}</strong></div>
-   <div><small>Purples / Expected</small><strong>${r.got} / ${r.expT.toFixed(2)}</strong></div>
-   <div><small>Longest Streak</small><strong>${(r.anyMissing?'≥ ':'')+r.longest}</strong></div>
-   <div><small>Last Purple</small><strong class="${cls}-pp-last">${ic}${esc(r.last)}</strong></div>
-  </div></div>`}).join('')+(res.unassigned?`<p class="${cls}-pp-note">${res.unassigned} older purple${res.unassigned===1?' has':'s have'} no recipient. Edit those sessions to assign Zach or Ryan.</p>`:'');
 };
 /* v9: show who holds the longest dry streak on the team "Longest Dry Streak" tile. */
 window.OSRSLongestHolder=function(cls,res){
@@ -1665,6 +1647,26 @@ window.OSRSLongestHolder=function(cls,res){
  const tag=document.createElement('span');tag.className=cls+'-by-tag '+cls+'-dry-holder';tag.dataset.who=who||'none';tag.textContent=who?name[who]:'Tied';
  tag.title=who?name[who]+' holds the longest personal dry streak':'Zach and Ryan are tied for the longest dry streak';
  el.append(tag);
+};
+window.OSRSRenderPerPlayer=function(box,res,icons,cls){
+ if(!box)return;
+ const name={zach:'Zach',ryan:'Ryan'};
+ const driest=res.zach.exp===res.ryan.exp?null:(res.zach.exp>res.ryan.exp?'zach':'ryan');
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ window.OSRSLongestHolder(cls,res);
+ box.innerHTML=['zach','ryan'].map(w=>{const r=res[w],pre=r.unknown?'≥ ':'';
+  const odds=r.exp>0?Math.exp(-r.exp):1;
+  const oddsTxt=r.exp>0?(odds<0.5?'1 in '+(1/odds).toFixed(odds<0.1?0:1):Math.round(odds*100)+'%'):'—';
+  const ic=icons[r.last]?`<img alt="" src="${icons[r.last]}">`:'';
+  return `<div class="${cls}-pp-card${driest===w&&r.raids?' is-driest':''}"><div class="${cls}-pp-head"><span>${name[w]}</span>${driest===w&&r.raids&&r.exp>0?`<em>Driest</em>`:''}</div>
+  <div class="${cls}-pp-stats">
+   <div><small>Dry Streak</small><strong>${r.raids?(r.unknown&&r.dry===0?'Unknown':pre+r.dry):'—'}</strong></div>
+   <div><small>Expected in Streak</small><strong>${r.raids?pre+r.exp.toFixed(2):'—'}</strong></div>
+   <div><small>Odds This Dry</small><strong>${r.raids&&!r.unknown?oddsTxt:'—'}</strong></div>
+   <div><small>Purples / Expected</small><strong>${r.got} / ${r.expT.toFixed(2)}</strong></div>
+   <div><small>Longest Streak</small><strong>${(r.anyMissing?'≥ ':'')+r.longest}</strong></div>
+   <div><small>Last Purple</small><strong class="${cls}-pp-last">${ic}${esc(r.last)}</strong></div>
+  </div></div>`}).join('')+(res.unassigned?`<p class="${cls}-pp-note">${res.unassigned} older purple${res.unassigned===1?' has':'s have'} no recipient. Edit those sessions to assign Zach or Ryan.</p>`:'');
 };
 
 </script>
@@ -3854,7 +3856,6 @@ function render(){const list=load().slice().sort((a,b)=>a.date===b.date?a.create
   inSession:(s,w)=>s.type==='duo'||s.type===w,
   perRaid:(s,w)=>s.type==='duo'?window.ToaDropModel.purple(Number(s.inv)||0,2)/2:window.ToaDropModel.purple(Number(s.inv)||0,1)});
  window.OSRSRenderPerPlayer($('toa-pp-dry'),res,icons,'toa')}
-// history: tag each drop with its recipient
 const body=$('toa-ops-history');let busy=false;
 function tagHistory(){if(busy)return;busy=true;const map=new Map(load().map(s=>[String(s.created),s]));
  body.querySelectorAll('tr').forEach(row=>{const s=map.get(row.querySelector('button[data-id]')?.dataset.id);if(!s)return;
