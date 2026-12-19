@@ -3013,7 +3013,11 @@ window.OSRSLuck=(function(){
 #phosani #grind-panel .ph-day-col:hover .grind-bar{background:#d59bb5}
 #phosani #grind-panel .ph-day-col.is-sel{background:rgba(213,155,181,.18);box-shadow:0 0 0 1px #d59bb5}
 #phosani #grind-panel .ph-day-col:focus-visible{outline:2px solid var(--ph-plum);outline-offset:1px}
-#phosani #grind-panel .ph-day-hint{margin:8px 0 0;color:var(--ph-muted);font-size:.78rem}
+#phosani #grind-panel .ph-day-hint{margin:8px 0 0;color:var(--ph-muted);font-size:.78rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#phosani #grind-panel .ph-day-toggle{border:1px solid var(--ph-line);border-radius:999px;background:transparent;color:var(--ph-muted);font:600 .74rem Georgia,serif;padding:3px 10px;cursor:pointer;line-height:1.3}
+#phosani #grind-panel .ph-day-toggle:hover,#phosani #grind-panel .ph-day-toggle[aria-expanded="true"]{color:var(--ph-text);border-color:#8a5b77;background:rgba(213,155,181,.12)}
+#phosani #grind-panel .ph-day-toggle:focus-visible{outline:2px solid var(--ph-plum);outline-offset:1px}
+#phosani #grind-panel .ph-day-editor[hidden]{display:none}
 #phosani #grind-panel .ph-day-editor{margin-top:12px;padding:12px;border:1px solid var(--ph-line);border-radius:10px;background:var(--ph-card);display:grid;gap:10px;min-width:0}
 #phosani #grind-panel .ph-day-editor h5{margin:0;color:var(--ph-label);font-size:.76rem;letter-spacing:.075em;text-transform:uppercase}
 #phosani #grind-panel .ph-day-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
@@ -3249,8 +3253,8 @@ window.OSRSLuck=(function(){
 </section>
 <h4 class="grind-heading">Kill Activity</h4>
 <div class="grind-stats ph-ops-activity" id="grind-stats"></div>
-<div class="grind-charts"><div><strong>Daily Kills &middot; Last 30 Days</strong><p id="ph-chart-empty" class="ph-chart-empty" hidden>No daily kills logged yet.</p><div class="grind-bars" id="grind-bars"></div><p class="ph-day-hint">Tap any day to edit its kills.</p></div></div>
-<div class="ph-day-editor" id="ph-day-editor">
+<div class="grind-charts"><div><strong>Daily Kills &middot; Last 30 Days</strong><p id="ph-chart-empty" class="ph-chart-empty" hidden>No daily kills logged yet.</p><div class="grind-bars" id="grind-bars"></div><p class="ph-day-hint"><span>Tap a day to edit its kills.</span><button type="button" class="ph-day-toggle" id="ph-day-toggle" aria-expanded="false" aria-controls="ph-day-editor">&#9998; Edit a day</button></p></div></div>
+<div class="ph-day-editor" id="ph-day-editor" hidden>
 <h5>Edit a Day</h5>
 <div class="ph-day-row">
 <label>Date<input id="ph-day-date" type="date"/></label>
@@ -4080,7 +4084,8 @@ function showDayInfo(){
  if(!d||!validDate(d)){info.textContent='';return;}
  const day=daily();info.textContent=d+(Object.hasOwn(day,d)?' currently has '+fmt(day[d])+' kill'+(day[d]===1?'':'s')+'.':' has no kills logged.')+' Lifetime KC = '+fmt(state.baseline)+' starting + '+fmt(journalKC()-state.baseline)+' logged = '+fmt(journalKC())+'.';
 }
-function pickDay(d,focus){
+function setDayEditor(open){const ed=$('ph-day-editor'),t=$('ph-day-toggle');ed.hidden=!open;t.setAttribute('aria-expanded',open?'true':'false');t.textContent=open?'\u2715 Close':'\u270E Edit a day';}
+function pickDay(d,focus){if(focus)setDayEditor(true);
  const day=daily();$('ph-day-date').value=d;$('ph-day-kills').value=String(day[d]||0);$('ph-day-msg').textContent='';showDayInfo();render();
  if(focus){const k=$('ph-day-kills');k.focus();k.select();}
 }
@@ -4104,6 +4109,7 @@ $('ph-day-kills').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDe
 $('ph-kc').addEventListener('input',()=>{render();syncOverview();});
 if(hasJournal){applyJournalKC();}else{render();syncOverview();}
 pickDay(localDate(),false);
+$('ph-day-toggle').addEventListener('click',()=>{const open=$('ph-day-editor').hidden;setDayEditor(open);if(open){const k=$('ph-day-kills');k.focus();k.select();}});
 })();</script>
 <script>
 (function(){
