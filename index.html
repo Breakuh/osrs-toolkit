@@ -3006,6 +3006,25 @@ window.OSRSLuck=(function(){
 /* Desktop: same picker length as the raids (about 280px). Narrower screens keep the flexible layout. */
 @media(min-width:961px){#phosani #grind-panel .ph-session-pick .ph-pick{flex:0 1 280px;width:280px;max-width:100%}}
 </style>
+<style id="ph-day-edit-v1">
+#phosani #grind-panel .ph-day-col{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;padding:0;margin:0;border:0;border-radius:3px;background:transparent;cursor:pointer;position:relative}
+#phosani #grind-panel .ph-day-col .grind-bar{flex:1 1 auto;width:100%}
+#phosani #grind-panel .ph-day-col:hover{background:rgba(213,155,181,.10)}
+#phosani #grind-panel .ph-day-col:hover .grind-bar{background:#d59bb5}
+#phosani #grind-panel .ph-day-col.is-sel{background:rgba(213,155,181,.18);box-shadow:0 0 0 1px #d59bb5}
+#phosani #grind-panel .ph-day-col:focus-visible{outline:2px solid var(--ph-plum);outline-offset:1px}
+#phosani #grind-panel .ph-day-hint{margin:8px 0 0;color:var(--ph-muted);font-size:.78rem}
+#phosani #grind-panel .ph-day-editor{margin-top:12px;padding:12px;border:1px solid var(--ph-line);border-radius:10px;background:var(--ph-card);display:grid;gap:10px;min-width:0}
+#phosani #grind-panel .ph-day-editor h5{margin:0;color:var(--ph-label);font-size:.76rem;letter-spacing:.075em;text-transform:uppercase}
+#phosani #grind-panel .ph-day-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#phosani #grind-panel .ph-day-row label{display:grid;gap:5px;flex:1 1 140px;min-width:0;font-size:12px;color:var(--ph-muted)}
+#phosani #grind-panel .ph-day-row input{width:100%;min-width:0;box-sizing:border-box;padding:9px;border-radius:6px}
+#phosani #grind-panel .ph-day-row button{border:1px solid #8a5b77;border-radius:8px;background:#5a3350;color:#fff;font:700 .9rem Georgia,serif;padding:9px 16px;cursor:pointer}
+#phosani #grind-panel .ph-day-row button.ph-day-clear{background:transparent;color:var(--ph-muted);border-color:var(--ph-line)}
+#phosani #grind-panel .ph-day-info{margin:0;color:var(--ph-muted);font-size:.8rem}
+#phosani #grind-panel .ph-day-msg:empty{display:none}
+#phosani #grind-panel .ph-day-msg{margin:0;font-size:.82rem;color:var(--ph-text)}
+</style>
 <style id="gxp-style">
 #group-xp .gxp{--gx-line:#675236;--gx-in:#241d14;--gx-in2:#17110b;--gx-mut:#b6a47f;--gx-gold:#d6b45f;--gx-gold2:#f0d58a;--gx-txt:#f3e4bd;position:relative}
 #group-xp .gxp *{box-sizing:border-box}
@@ -3230,7 +3249,18 @@ window.OSRSLuck=(function(){
 </section>
 <h4 class="grind-heading">Kill Activity</h4>
 <div class="grind-stats ph-ops-activity" id="grind-stats"></div>
-<div class="grind-charts"><div><strong>Daily Kills &middot; Last 30 Days</strong><p id="ph-chart-empty" class="ph-chart-empty" hidden>No daily kills logged yet.</p><div class="grind-bars" id="grind-bars" hidden></div></div></div>
+<div class="grind-charts"><div><strong>Daily Kills &middot; Last 30 Days</strong><p id="ph-chart-empty" class="ph-chart-empty" hidden>No daily kills logged yet.</p><div class="grind-bars" id="grind-bars"></div><p class="ph-day-hint">Tap any day to edit its kills.</p></div></div>
+<div class="ph-day-editor" id="ph-day-editor">
+<h5>Edit a Day</h5>
+<div class="ph-day-row">
+<label>Date<input id="ph-day-date" type="date"/></label>
+<label>Kills that day<input id="ph-day-kills" type="number" min="0" max="1000000" step="1" placeholder="0"/></label>
+<button type="button" id="ph-day-save">Save Day</button>
+<button type="button" class="ph-day-clear" id="ph-day-clear">Clear Day</button>
+</div>
+<p class="ph-day-info" id="ph-day-info"></p>
+<p class="ph-day-msg" id="ph-day-msg" role="status"></p>
+</div>
 <section class="ph-analytics" aria-labelledby="ph-analytics-title">
 <div class="ph-analytics-heading"><div><h4 id="ph-analytics-title">Expected vs. Actual Uniques</h4><p>Cumulative uniques by kill count</p></div><div class="ph-analytics-legend"><span><i class="ph-legend-expected"></i>Expected</span><span><i class="ph-legend-actual"></i>Actual</span></div></div>
 <div class="ph-analytics-plot" id="ph-analytics-plot"><svg aria-label="Cumulative expected and actual uniques by Phosani's Nightmare kill count" id="ph-analytics-svg" role="img"></svg><div class="ph-analytics-tip" hidden id="ph-analytics-tip"></div></div>
@@ -3847,7 +3877,7 @@ function fmt(n){return Number(n).toLocaleString();}
 function card(name,value,sub=''){const e=document.createElement('div');e.className='grind-stat';const a=document.createElement('span'),b=document.createElement('b'),c=document.createElement('small');a.textContent=name;b.textContent=value;c.textContent=sub;e.append(a,b,c);return e;}
 function render(){const dates=ordered(),day=daily(),values=Object.values(day),sum=values.reduce((a,b)=>a+b,0),today=localDate(),weekStart=new Date(today+'T12:00:00');weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);const week=localDate(weekStart);let weekSum=0,monthSum=0,active=0,best=0;for(const [d,n] of Object.entries(day)){if(d>=week)weekSum+=n;if(d.slice(0,7)===today.slice(0,7))monthSum+=n;if(n>0)active++;best=Math.max(best,n);}const stats=$('grind-stats');stats.replaceChildren(card('Today',fmt(day[today]||0),'kills'),card('This week',fmt(weekSum),'kills'),card('This month',fmt(monthSum),'kills'),card('Best day',fmt(best),'kills'),card('Active days',fmt(active),'with kills'),card('7-day average',(Array.from({length:7},(_,i)=>day[daysAgo(i)]||0).reduce((a,b)=>a+b,0)/7).toFixed(1),'kills / calendar day'));
 
-const bars=$('grind-bars');bars.replaceChildren();const last30=Array.from({length:30},(_,i)=>daysAgo(29-i)),max=Math.max(1,...last30.map(d=>day[d]||0)),hasActivity=last30.some(d=>day[d]>0);bars.hidden=!hasActivity;$('ph-chart-empty').hidden=hasActivity;$('ph-chart-empty').textContent=values.some(n=>n>0)?'No kills logged in the last 30 days.':'No daily kills logged yet.';for(const d of last30){const b=document.createElement('div');b.className='grind-bar';b.style.height=100*(day[d]||0)/max+'%';b.title=d+': '+(day[d]||0)+' kills';b.setAttribute('aria-label',b.title);if((day[d]||0)>0){const label=document.createElement('span');label.className='grind-bar-count';label.textContent=String(day[d]);b.append(label);}bars.append(b);}
+const bars=$('grind-bars');bars.replaceChildren();const last30=Array.from({length:30},(_,i)=>daysAgo(29-i)),max=Math.max(1,...last30.map(d=>day[d]||0)),hasActivity=last30.some(d=>day[d]>0);bars.hidden=false;$('ph-chart-empty').hidden=hasActivity;$('ph-chart-empty').textContent=values.some(n=>n>0)?'No kills logged in the last 30 days.':'No daily kills logged yet.';const selDate=$('ph-day-date')?$('ph-day-date').value:'';for(const d of last30){const col=document.createElement('button');col.type='button';col.className='ph-day-col'+(d===selDate?' is-sel':'');col.dataset.date=d;col.title=d+': '+(day[d]||0)+' kills (tap to edit)';col.setAttribute('aria-label','Edit '+d+', '+(day[d]||0)+' kills');const b=document.createElement('div');b.className='grind-bar';b.style.height=100*(day[d]||0)/max+'%';if((day[d]||0)>0){const label=document.createElement('span');label.className='grind-bar-count';label.textContent=String(day[d]);b.append(label);}col.append(b);bars.append(col);}
 renderDry();
 }
 const dropRows=[...document.querySelectorAll('#phosani .drop-row[data-rate]')];
@@ -3932,7 +3962,7 @@ function drawChart(){
 if('ResizeObserver' in window){let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>{const w=Math.round(Math.min(860,Math.max(240,phPlot.clientWidth-16)));if(phPlot.clientWidth>0&&w!==phChartW)drawChart();},80);}).observe(phPlot);}
 
 /* ---- status messages clear themselves (successes 5s, problems 9s) ---- */
-for(const id of ['grind-msg','ph-current-message','ph-unique-msg']){
+for(const id of ['grind-msg','ph-current-message','ph-unique-msg','ph-day-msg']){
  const el=$(id);if(!el)continue;let timer;
  new MutationObserver(()=>{
   clearTimeout(timer);const txt=el.textContent.trim();if(!txt)return;
@@ -4044,8 +4074,36 @@ currentEntry.addEventListener('change',()=>{
  const baseline=n-logged,delta=baseline-state.baseline;
  state=validate({...state,baseline,entries:Object.fromEntries(dates.map(d=>[d,state.entries[d]+delta]))});save();applyJournalKC();msg.textContent='KC saved.';
 });
+/* ---- Edit any day: set that day's kills; lifetime KC = starting KC + every day ---- */
+function showDayInfo(){
+ const d=$('ph-day-date').value,info=$('ph-day-info');
+ if(!d||!validDate(d)){info.textContent='';return;}
+ const day=daily();info.textContent=d+(Object.hasOwn(day,d)?' currently has '+fmt(day[d])+' kill'+(day[d]===1?'':'s')+'.':' has no kills logged.')+' Lifetime KC = '+fmt(state.baseline)+' starting + '+fmt(journalKC()-state.baseline)+' logged = '+fmt(journalKC())+'.';
+}
+function pickDay(d,focus){
+ const day=daily();$('ph-day-date').value=d;$('ph-day-kills').value=String(day[d]||0);$('ph-day-msg').textContent='';showDayInfo();render();
+ if(focus){const k=$('ph-day-kills');k.focus();k.select();}
+}
+function saveDay(){
+ const d=$('ph-day-date').value,raw=$('ph-day-kills').value.trim(),n=Number(raw),msg=$('ph-day-msg');
+ if(!d||!validDate(d)){msg.textContent='Choose a valid date (today or earlier).';return;}
+ if(raw===''||!Number.isSafeInteger(n)||n<0||n>1000000){msg.textContent='Enter kills as a whole number between 0 and 1,000,000.';return;}
+ const days=daily();if(n===0)delete days[d];else days[d]=n;
+ let cum=state.baseline;const entries={};for(const k of Object.keys(days).sort()){cum+=days[k];entries[k]=cum;}
+ const before=state;
+ try{state=validate({...state,entries,baselineDate:d<state.baselineDate?d:state.baselineDate});}catch(e){state=before;msg.textContent='That would push lifetime KC above the allowed maximum.';return;}
+ save();applyJournalKC();renderDry();showDayInfo();
+ msg.textContent='Saved '+fmt(n)+' kill'+(n===1?'':'s')+' on '+d+'. Current KC: '+fmt(journalKC())+'.'+(persistent?'':' Entries will be lost when this page closes.');
+}
+$('grind-bars').addEventListener('click',e=>{const c=e.target.closest('.ph-day-col');if(c)pickDay(c.dataset.date,true);});
+$('ph-day-date').max=localDate();$('ph-day-date').value=localDate();
+$('ph-day-date').addEventListener('change',()=>{const d=$('ph-day-date').value;if(validDate(d))pickDay(d,false);else showDayInfo();});
+$('ph-day-save').addEventListener('click',saveDay);
+$('ph-day-clear').addEventListener('click',()=>{$('ph-day-kills').value='0';saveDay();});
+$('ph-day-kills').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveDay();}});
 $('ph-kc').addEventListener('input',()=>{render();syncOverview();});
 if(hasJournal){applyJournalKC();}else{render();syncOverview();}
+pickDay(localDate(),false);
 })();</script>
 <script>
 (function(){
