@@ -5477,7 +5477,7 @@ for(const se of list){const n=Math.max(0,Number(se.count)||0),p=rate(se),drops=A
 $('toa-dry-current-detail').textContent=unknown&&dry===0?'Unknown':(unknown?'≥ ':'')+dry;
 $('toa-dry-longest').textContent=ever&&list.some(s=>s.drops?.length&&!s.lastDropRaid)?'≥ '+longest:String(longest);
 $('toa-dry-expected-detail').textContent=(unknown?'≥ ':'')+expected.toFixed(2);
-$('toa-dry-last-item').textContent=last;
+{const li=$('toa-dry-last-item');li.textContent=last;const src=document.querySelector('#toa .toa-ops-picker-option[data-name="'+String(last).replace(/[\\"]/g,'')+'"] img')?.src;if(src){const im=document.createElement('img');im.src=src;im.alt='';im.className='toa-ops-picker-img';im.style.marginRight='6px';li.prepend(im)}}
 $('toa-dry-caveat').textContent=!list.length?'Log sessions to begin tracking dry streaks.':unknown?'An older purple session has no drop position. Current streak is a minimum until exact raid positions are recorded.':'Streaks use the last purple position within each session. Expected values use that session’s invocation and raid type.';
 }
 window.addEventListener('toa-ops-rendered',update);update();
