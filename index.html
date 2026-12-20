@@ -810,11 +810,9 @@ window.ToaDropModel={
  purple(inv,team){
   const level=Math.max(0,Math.min(600,Number(inv)||0));
   const members=team===2?2:1;
-  // Solo: deathless (a death is a defeat at the invocations run, so solo
-  // estimates assume a clean raid). Duo: one team death per completed raid,
-  // treated as a 20% loss of one player's modeled points, not one death per
-  // player. This is an approximation, not a full reconstruction of the
-  // in-game timing of death penalties.
+  // Solo: deathless (a death is a defeat at the invocations run).
+  // Duo: one team death per completed raid, a 20% loss of one player's
+  // modeled points. This is an approximation of in-game death timing.
   const pointsPerPlayer=this.estimatedPoints(level);
   const deathPenalty=members===1?0:Math.max(1000,pointsPerPlayer*0.20);
   const points=Math.max(0,pointsPerPlayer*members-deathPenalty);
