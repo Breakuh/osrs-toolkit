@@ -3901,6 +3901,7 @@ window.addEventListener('resize',()=>requestAnimationFrame(alignShipCrewRows));
 </script><script>
 (function(){'use strict';
 const $=id=>document.getElementById(id),root=$('grind-panel');if(!root)return;
+let selectedChartDay=null;
 const KEY='osrs-ph-grind-journal-v3';let state={entries:{},goal:35,unique:null,uniqueHistory:[],baseline:11,baselineDate:'2026-12-05'},persistent=true,hasJournal=false;
 function read(){try{const raw=localStorage.getItem(KEY);if(raw){const obj=JSON.parse(raw);if(obj&&obj.entries){state=validate(obj);hasJournal=true;}}}catch(e){persistent=false;}};
 function validate(o){if(!o||!o.entries||typeof o.entries!=='object'||Array.isArray(o.entries))throw Error('Invalid journal');const entries={};for(const [d,n] of Object.entries(o.entries)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!validDate(d)||!Number.isSafeInteger(n)||n<0||n>100000000)throw Error('Invalid date or KC');entries[d]=n;}const dates=Object.keys(entries).sort();for(let i=1;i<dates.length;i++)if(entries[dates[i]]<entries[dates[i-1]])throw Error('KC must not decrease');if(dates.length&&entries[dates[0]]<(Number.isSafeInteger(o.baseline)?o.baseline:11))throw Error('KC cannot be below starting 11');return {entries,baseline:Number.isSafeInteger(o.baseline)&&o.baseline>=0?o.baseline:11,baselineDate:typeof o.baselineDate==='string'&&validDate(o.baselineDate)?o.baselineDate:'2026-12-05',goal:Number.isSafeInteger(o.goal)&&o.goal>0&&o.goal<1000000?o.goal:35,unique:null,uniqueHistory:normalizeUniques(o)};}
@@ -3914,7 +3915,7 @@ function fmt(n){return Number(n).toLocaleString();}
 function card(name,value,sub=''){const e=document.createElement('div');e.className='grind-stat';const a=document.createElement('span'),b=document.createElement('b'),c=document.createElement('small');a.textContent=name;b.textContent=value;c.textContent=sub;e.append(a,b,c);return e;}
 function render(){const dates=ordered(),day=daily(),values=Object.values(day),sum=values.reduce((a,b)=>a+b,0),today=localDate(),weekStart=new Date(today+'T12:00:00');weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);const week=localDate(weekStart);let weekSum=0,monthSum=0,active=0,best=0;for(const [d,n] of Object.entries(day)){if(d>=week)weekSum+=n;if(d.slice(0,7)===today.slice(0,7))monthSum+=n;if(n>0)active++;best=Math.max(best,n);}const stats=$('grind-stats');stats.replaceChildren(card('Today',fmt(day[today]||0),'kills'),card('This week',fmt(weekSum),'kills'),card('This month',fmt(monthSum),'kills'),card('Best day',fmt(best),'kills'),card('Active days',fmt(active),'with kills'),card('7-day average',(Array.from({length:7},(_,i)=>day[daysAgo(i)]||0).reduce((a,b)=>a+b,0)/7).toFixed(1),'kills / calendar day'));
 
-const bars=$('grind-bars');bars.replaceChildren();const last30=Array.from({length:30},(_,i)=>daysAgo(29-i)),max=Math.max(1,...last30.map(d=>day[d]||0)),hasActivity=last30.some(d=>day[d]>0);bars.hidden=false;$('ph-chart-empty').hidden=hasActivity;$('ph-chart-empty').textContent=values.some(n=>n>0)?'No kills logged in the last 30 days.':'No daily kills logged yet.';const selDate=$('ph-day-date')?$('ph-day-date').value:'';for(const d of last30){const col=document.createElement('button');col.type='button';col.className='ph-day-col'+(d===selDate?' is-sel':'');col.dataset.date=d;col.title=d+': '+(day[d]||0)+' kills (tap to edit)';col.setAttribute('aria-label','Edit '+d+', '+(day[d]||0)+' kills');const b=document.createElement('div');b.className='grind-bar';b.style.height=100*(day[d]||0)/max+'%';if((day[d]||0)>0){const label=document.createElement('span');label.className='grind-bar-count';label.textContent=String(day[d]);b.append(label);}col.append(b);bars.append(col);}
+const bars=$('grind-bars');bars.replaceChildren();const last30=Array.from({length:30},(_,i)=>daysAgo(29-i)),max=Math.max(1,...last30.map(d=>day[d]||0)),hasActivity=last30.some(d=>day[d]>0);bars.hidden=false;$('ph-chart-empty').hidden=hasActivity;$('ph-chart-empty').textContent=values.some(n=>n>0)?'No kills logged in the last 30 days.':'No daily kills logged yet.';const selDate=$('ph-day-date')?$('ph-day-date').value:'';for(const d of last30){const col=document.createElement('button');col.type='button';col.className='ph-day-col'+(d===selectedChartDay?' is-sel':'');col.dataset.date=d;col.title=d+': '+(day[d]||0)+' kills (tap to edit)';col.setAttribute('aria-label','Edit '+d+', '+(day[d]||0)+' kills');const b=document.createElement('div');b.className='grind-bar';b.style.height=100*(day[d]||0)/max+'%';if((day[d]||0)>0){const label=document.createElement('span');label.className='grind-bar-count';label.textContent=String(day[d]);b.append(label);}col.append(b);bars.append(col);}
 renderDry();
 }
 const dropRows=[...document.querySelectorAll('#phosani .drop-row[data-rate]')];
@@ -4118,7 +4119,7 @@ function showDayInfo(){
  const day=daily();info.textContent=d+(Object.hasOwn(day,d)?' currently has '+fmt(day[d])+' kill'+(day[d]===1?'':'s')+'.':' has no kills logged.')+' Lifetime KC = '+fmt(state.baseline)+' starting + '+fmt(journalKC()-state.baseline)+' logged = '+fmt(journalKC())+'.';
 }
 function setDayEditor(open){const ed=$('ph-day-editor'),t=$('ph-day-toggle');ed.hidden=!open;t.setAttribute('aria-expanded',open?'true':'false');t.textContent=open?'\u2715 Close':'\u270E Edit a day';}
-function pickDay(d,focus){if(focus)setDayEditor(true);
+function pickDay(d,focus){selectedChartDay=d;if(focus)setDayEditor(true);
  const day=daily();$('ph-day-date').value=d;$('ph-day-kills').value=String(day[d]||0);$('ph-day-msg').textContent='';showDayInfo();render();
  if(focus){const k=$('ph-day-kills');k.focus();k.select();}
 }
@@ -4134,6 +4135,7 @@ function saveDay(){
  msg.textContent='Saved '+fmt(n)+' kill'+(n===1?'':'s')+' on '+d+'. Current KC: '+fmt(journalKC())+'.'+(persistent?'':' Entries will be lost when this page closes.');
 }
 $('grind-bars').addEventListener('click',e=>{const c=e.target.closest('.ph-day-col');if(c)pickDay(c.dataset.date,true);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#grind-bars')&&selectedChartDay!==null){selectedChartDay=null;root.querySelectorAll('#grind-bars .ph-day-col.is-sel').forEach(c=>c.classList.remove('is-sel'));}});
 $('ph-day-date').max=localDate();$('ph-day-date').value=localDate();
 $('ph-day-date').addEventListener('change',()=>{const d=$('ph-day-date').value;if(validDate(d))pickDay(d,false);else showDayInfo();});
 $('ph-day-save').addEventListener('click',saveDay);
@@ -4142,6 +4144,7 @@ $('ph-day-kills').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDe
 $('ph-kc').addEventListener('input',()=>{render();syncOverview();});
 if(hasJournal){applyJournalKC();}else{render();syncOverview();}
 pickDay(localDate(),false);
+selectedChartDay=null;root.querySelectorAll('#grind-bars .ph-day-col.is-sel').forEach(c=>c.classList.remove('is-sel'));
 $('ph-day-toggle').addEventListener('click',()=>{const open=$('ph-day-editor').hidden;setDayEditor(open);if(open){const k=$('ph-day-kills');k.focus();k.select();}});
 })();</script>
 <script>
