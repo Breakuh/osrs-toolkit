@@ -3993,6 +3993,9 @@ function drawChart(){
  drops.forEach((p,i)=>{
   const xx=x(p.kc),yy=y(i+1),when=dayOf(p.kc);
   node('circle',{cx:xx,cy:yy,r:5.5,fill:PH_ACT,stroke:'#1d151f','stroke-width':2});
+  // Phosani's individual drop is recorded at an exact KC.
+  const iconIndex=itemNames.indexOf(p.item),icon=iconIndex>=0?dropRows[iconIndex]?.querySelector('.ph-drop-icon')?.src:null;
+  if(icon)node('image',{x:Math.max(2,Math.min(W-24,xx-12)),y:Math.max(2,yy-37),width:24,height:24,href:icon,'pointer-events':'none','aria-hidden':'true'});
   hot(xx,yy,5.5,(p.item||'Unique')+' at KC '+p.kc+': '+(i+1)+' actual, '+expAt(p.kc).toFixed(2)+' expected',(p.item||'Unique')+' | KC '+fmt(p.kc)+(when?' \u00b7 '+when:'')+' | Expected '+expAt(p.kc).toFixed(2)+' \u00b7 Actual '+(i+1));
  });
  phNote.textContent=fmt(span)+' kill'+(span===1?'':'s')+' tracked since KC '+fmt(base)+' \u00b7 '+expEnd.toFixed(2)+' expected uniques \u00b7 '+actEnd+' actual unique'+(actEnd===1?'':'s')+'. Uniques logged before tracking began aren\u2019t included.'+(extra.length?' '+extra.join('. ')+'.':'');
@@ -5812,6 +5815,14 @@ function drawChart(list){svg.replaceChildren();tip.hidden=true;let kc=0,ex=0,ac=
  if(pts.length<2){node('text',{x:W/2,y:H/2,'text-anchor':'middle',fill:'#b99196','font-size':16},'No sessions logged yet');note.textContent='Log a session to see your progression.';return}
  for(const[k,c]of[['expected','#d4b16d'],['actual','#bc8ce3']])node('path',{d:pts.map((p,i)=>(i?'L':'M')+x(p.kc).toFixed(2)+' '+y(p[k]).toFixed(2)).join(' '),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
  for(const p of pts.slice(1)){const xx=x(p.kc),yy=y(p.actual),d=p.s.drops||[];node('circle',{cx:xx,cy:yy,r:d.length?5.5:3.5,fill:d.length?'#bc8ce3':'#7b6689',stroke:'#211b1c','stroke-width':2});
+  // Display the logged purple item(s) just above the actual-uniques point.
+  // Use the existing embedded PNG assets, so this works offline.
+  d.forEach((item,j)=>{const src=icons[item];if(!src)return;
+   const size=22,gap=3,perRow=4,col=j%perRow,row=Math.floor(j/perRow),cols=Math.min(perRow,d.length-row*perRow);
+   const ix=Math.max(2,Math.min(W-size-2,xx+(col-(cols-1)/2)*(size+gap)-size/2));
+   const iy=Math.max(2,yy-12-size-row*(size+gap));
+   node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});
+  });
   const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at raid ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
   const show=()=>{const plot=svg.getBoundingClientRect(),outer=tip.parentElement.getBoundingClientRect();tip.textContent=`${p.s.date} · ${MODES[mode(p.s.mode)]} · ${PLABEL[party(p.s.party)]} · ${Math.max(int(p.s.deaths),int(p.s.count))} deaths | Raid ${p.kc} | Expected ${p.expected.toFixed(2)} · Actual ${p.actual}`+(d.length?' | Drops: '+d.join(', '):' | No purple');tip.hidden=false;tip.style.left=Math.min(Math.max(4,(xx/W)*plot.width),Math.max(4,outer.width-220))+'px';tip.style.top=Math.max(3,(yy/H)*plot.height-65)+'px'};
   hit.addEventListener('mouseenter',show);hit.addEventListener('focus',show);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('blur',()=>tip.hidden=true)}
@@ -6072,6 +6083,14 @@ function drawChart(list){svg.replaceChildren();tip.hidden=true;let kc=0,ex=0,ac=
  if(pts.length<2){node('text',{x:W/2,y:H/2,'text-anchor':'middle',fill:'#a9a7a2','font-size':16},'No sessions logged yet');note.textContent='Log a session to see your progression.';return}
  for(const[k,c]of[['expected','#ff6a33'],['actual','#bc8ce3']])node('path',{d:pts.map((p,i)=>(i?'L':'M')+x(p.kc).toFixed(2)+' '+y(p[k]).toFixed(2)).join(' '),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
  for(const p of pts.slice(1)){const xx=x(p.kc),yy=y(p.actual),d=p.s.drops||[];node('circle',{cx:xx,cy:yy,r:d.length?5.5:3.5,fill:d.length?'#bc8ce3':'#7b6689',stroke:'#1b1d20','stroke-width':2});
+  // Display the logged purple item(s) just above the actual-uniques point.
+  // Use the existing embedded PNG assets, so this works offline.
+  d.forEach((item,j)=>{const src=icons[item];if(!src)return;
+   const size=22,gap=3,perRow=4,col=j%perRow,row=Math.floor(j/perRow),cols=Math.min(perRow,d.length-row*perRow);
+   const ix=Math.max(2,Math.min(W-size-2,xx+(col-(cols-1)/2)*(size+gap)-size/2));
+   const iy=Math.max(2,yy-12-size-row*(size+gap));
+   node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});
+  });
   const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at raid ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
   const show=()=>{const plot=svg.getBoundingClientRect(),outer=tip.parentElement.getBoundingClientRect();tip.textContent=`${p.s.date} · ${MSHORT[mode(p.s.mode)]} · ${TYPES[rtype(p.s.type)]} · ${fmt(int(p.s.points))} pts | Raid ${p.kc} | Expected ${p.expected.toFixed(2)} · Actual ${p.actual}`+(d.length?' | Drops: '+d.join(', '):' | No purple');tip.hidden=false;tip.style.left=Math.min(Math.max(4,(xx/W)*plot.width),Math.max(4,outer.width-220))+'px';tip.style.top=Math.max(3,(yy/H)*plot.height-65)+'px'};
   hit.addEventListener('mouseenter',show);hit.addEventListener('focus',show);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('blur',()=>tip.hidden=true)}
@@ -6287,6 +6306,14 @@ function drawChart(list){svg.replaceChildren();tip.hidden=true;let kc=0,ex=0,ac=
  if(pts.length<2){node('text',{x:W/2,y:H/2,'text-anchor':'middle',fill:'#9fb3a4','font-size':16},'No sessions logged yet');note.textContent='Log a session to see your progression.';return}
  for(const[k,c]of[['expected','#d7bd74'],['actual','#bc8ce3']])node('path',{d:pts.map((p,i)=>(i?'L':'M')+x(p.kc).toFixed(2)+' '+y(p[k]).toFixed(2)).join(' '),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
  for(const p of pts.slice(1)){const xx=x(p.kc),yy=y(p.actual),d=p.s.drops||[];node('circle',{cx:xx,cy:yy,r:d.length?5.5:3.5,fill:d.length?'#bc8ce3':'#7b6689',stroke:'#141a16','stroke-width':2});
+  // Display the logged purple item(s) just above the actual-uniques point.
+  // Use the existing embedded PNG assets, so this works offline.
+  d.forEach((item,j)=>{const src=icons[item];if(!src)return;
+   const size=22,gap=3,perRow=4,col=j%perRow,row=Math.floor(j/perRow),cols=Math.min(perRow,d.length-row*perRow);
+   const ix=Math.max(2,Math.min(W-size-2,xx+(col-(cols-1)/2)*(size+gap)-size/2));
+   const iy=Math.max(2,yy-12-size-row*(size+gap));
+   node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});
+  });
   const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at raid ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
   const show=()=>{const plot=svg.getBoundingClientRect(),outer=tip.parentElement.getBoundingClientRect();tip.textContent=`${p.s.date} · Duo · ${Math.max(int(p.s.deaths),int(p.s.count))} deaths | Raid ${p.kc} | Expected ${p.expected.toFixed(2)} · Actual ${p.actual}`+(d.length?' | Drops: '+d.join(', '):' | No purple');tip.hidden=false;tip.style.left=Math.min(Math.max(4,(xx/W)*plot.width),Math.max(4,outer.width-220))+'px';tip.style.top=Math.max(3,(yy/H)*plot.height-65)+'px'};
   hit.addEventListener('mouseenter',show);hit.addEventListener('focus',show);hit.addEventListener('mouseleave',()=>tip.hidden=true);hit.addEventListener('blur',()=>tip.hidden=true)}
