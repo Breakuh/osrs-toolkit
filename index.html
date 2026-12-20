@@ -3995,7 +3995,7 @@ function drawChart(){
   node('circle',{cx:xx,cy:yy,r:5.5,fill:PH_ACT,stroke:'#1d151f','stroke-width':2});
   // Phosani's individual drop is recorded at an exact KC.
   const iconIndex=itemNames.findIndex(n=>n.trim().toLowerCase()===String(p.item||'').trim().toLowerCase()),icon=iconIndex>=0?dropRows[iconIndex]?.querySelector('.ph-drop-icon')?.getAttribute('src'):null;
-  if(icon){const px=Math.max(4,Math.min(W-32,xx-14)),py=Math.max(4,yy-46);node('rect',{x:px-2,y:py-2,width:32,height:32,rx:5,fill:'#0d0b0a','fill-opacity':.88,stroke:'#d77fb0','stroke-width':1.2,'pointer-events':'none'});const image=node('image',{x:px,y:py,width:28,height:28,href:icon,'pointer-events':'none','aria-hidden':'true'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',icon);}
+  if(icon){const px=Math.max(4,Math.min(W-32,xx-14)),py=Math.max(4,yy-46);const image=node('image',{x:px,y:py,width:28,height:28,href:icon,'pointer-events':'none','aria-hidden':'true',style:'filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 1px rgba(0,0,0,.9))'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',icon);}
   else node('text',{x:xx,y:Math.max(12,yy-18),'text-anchor':'middle',fill:'#e6a6cb','font-size':11,'pointer-events':'none'},p.item||'Unique');
   hot(xx,yy,5.5,(p.item||'Unique')+' at KC '+p.kc+': '+(i+1)+' actual, '+expAt(p.kc).toFixed(2)+' expected',(p.item||'Unique')+' | KC '+fmt(p.kc)+(when?' \u00b7 '+when:'')+' | Expected '+expAt(p.kc).toFixed(2)+' \u00b7 Actual '+(i+1));
  });
@@ -5598,7 +5598,7 @@ for(const p of points.slice(1)){
   const size=28,gap=4,col=j%4,row=Math.floor(j/4),cols=Math.min(4,p.drops.length-row*4);
   const gw=cols*size+(cols-1)*gap,ix=Math.max(4,Math.min(W-gw-4,xx-gw/2))+col*(size+gap);
   const iy=Math.max(2,yy-12-size-row*(size+gap));
-  node('rect',{x:ix-2,y:iy-2,width:size+4,height:size+4,rx:5,fill:'#0d0b0a','fill-opacity':.88,stroke:'#bc8ce3','stroke-width':1.2,'pointer-events':'none'});const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});
+  const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true',style:'filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 1px rgba(0,0,0,.9))'});
   image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
  });
  const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at KC ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
@@ -5831,7 +5831,7 @@ function drawChart(list){svg.replaceChildren();tip.hidden=true;let kc=0,ex=0,ac=
    const size=28,gap=4,perRow=4,col=j%perRow,row=Math.floor(j/perRow),cols=Math.min(perRow,d.length-row*perRow);
    const gw=cols*size+(cols-1)*gap,ix=Math.max(4,Math.min(W-gw-4,xx-gw/2))+col*(size+gap);
    const iy=Math.max(2,yy-12-size-row*(size+gap));
-   node('rect',{x:ix-2,y:iy-2,width:size+4,height:size+4,rx:5,fill:'#0d0b0a','fill-opacity':.88,stroke:'#bc8ce3','stroke-width':1.2,'pointer-events':'none'});const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
+   const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true',style:'filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 1px rgba(0,0,0,.9))'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
   });
   const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at raid ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
   const show=()=>{const plot=svg.getBoundingClientRect(),outer=tip.parentElement.getBoundingClientRect();tip.textContent=`${p.s.date} · ${MODES[mode(p.s.mode)]} · ${PLABEL[party(p.s.party)]} · ${Math.max(int(p.s.deaths),int(p.s.count))} deaths | Raid ${p.kc} | Expected ${p.expected.toFixed(2)} · Actual ${p.actual}`+(d.length?' | Drops: '+d.join(', '):' | No purple');tip.hidden=false;tip.style.left=Math.min(Math.max(4,(xx/W)*plot.width),Math.max(4,outer.width-220))+'px';tip.style.top=Math.max(3,(yy/H)*plot.height-65)+'px'};
@@ -6099,7 +6099,7 @@ function drawChart(list){svg.replaceChildren();tip.hidden=true;let kc=0,ex=0,ac=
    const size=28,gap=4,perRow=4,col=j%perRow,row=Math.floor(j/perRow),cols=Math.min(perRow,d.length-row*perRow);
    const gw=cols*size+(cols-1)*gap,ix=Math.max(4,Math.min(W-gw-4,xx-gw/2))+col*(size+gap);
    const iy=Math.max(2,yy-12-size-row*(size+gap));
-   node('rect',{x:ix-2,y:iy-2,width:size+4,height:size+4,rx:5,fill:'#0d0b0a','fill-opacity':.88,stroke:'#bc8ce3','stroke-width':1.2,'pointer-events':'none'});const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
+   const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true',style:'filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 1px rgba(0,0,0,.9))'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
   });
   const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at raid ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
   const show=()=>{const plot=svg.getBoundingClientRect(),outer=tip.parentElement.getBoundingClientRect();tip.textContent=`${p.s.date} · ${MSHORT[mode(p.s.mode)]} · ${TYPES[rtype(p.s.type)]} · ${fmt(int(p.s.points))} pts | Raid ${p.kc} | Expected ${p.expected.toFixed(2)} · Actual ${p.actual}`+(d.length?' | Drops: '+d.join(', '):' | No purple');tip.hidden=false;tip.style.left=Math.min(Math.max(4,(xx/W)*plot.width),Math.max(4,outer.width-220))+'px';tip.style.top=Math.max(3,(yy/H)*plot.height-65)+'px'};
@@ -6322,7 +6322,7 @@ function drawChart(list){svg.replaceChildren();tip.hidden=true;let kc=0,ex=0,ac=
    const size=28,gap=4,perRow=4,col=j%perRow,row=Math.floor(j/perRow),cols=Math.min(perRow,d.length-row*perRow);
    const gw=cols*size+(cols-1)*gap,ix=Math.max(4,Math.min(W-gw-4,xx-gw/2))+col*(size+gap);
    const iy=Math.max(2,yy-12-size-row*(size+gap));
-   node('rect',{x:ix-2,y:iy-2,width:size+4,height:size+4,rx:5,fill:'#0d0b0a','fill-opacity':.88,stroke:'#bc8ce3','stroke-width':1.2,'pointer-events':'none'});const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
+   const image=node('image',{x:ix,y:iy,width:size,height:size,href:src,'pointer-events':'none','aria-hidden':'true',style:'filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 1px rgba(0,0,0,.9))'});image.setAttributeNS('http://www.w3.org/1999/xlink','href',src);
   });
   const hit=node('circle',{cx:xx,cy:yy,r:12,fill:'transparent',tabindex:0,role:'button','aria-label':`Session ending at raid ${p.kc}: ${p.actual} actual purples, ${p.expected.toFixed(2)} expected`});
   const show=()=>{const plot=svg.getBoundingClientRect(),outer=tip.parentElement.getBoundingClientRect();tip.textContent=`${p.s.date} · Duo · ${Math.max(int(p.s.deaths),int(p.s.count))} deaths | Raid ${p.kc} | Expected ${p.expected.toFixed(2)} · Actual ${p.actual}`+(d.length?' | Drops: '+d.join(', '):' | No purple');tip.hidden=false;tip.style.left=Math.min(Math.max(4,(xx/W)*plot.width),Math.max(4,outer.width-220))+'px';tip.style.top=Math.max(3,(yy/H)*plot.height-65)+'px'};
