@@ -3323,26 +3323,6 @@ window.OSRSLuck=(function(){
 .ph-kc-row>div+div{border-left:1px solid #675236}
 .ph-kc-row span{font-size:.8rem;color:#b9a888;letter-spacing:.04em}
 .ph-kc-row b{font-size:1.05rem;color:var(--text);font-variant-numeric:tabular-nums}
-</style><style id="ph-start-css">
-#phosani .ph-start{margin:-4px 0 12px;text-align:right}
-#phosani .ph-start summary{display:inline-flex;align-items:center;gap:5px;padding:2px 4px;cursor:pointer;list-style:none;color:#a893a1;font-size:.76rem;border-radius:4px}
-#phosani .ph-start summary::-webkit-details-marker{display:none}
-#phosani .ph-start summary:hover{color:#e6c6d3}
-#phosani .ph-start summary:focus-visible{outline:2px solid #527c78;outline-offset:1px}
-#phosani .ph-start-sum{color:#d9b5c4;font-weight:700;font-variant-numeric:tabular-nums}
-#phosani .ph-start-chev{display:inline-block;font-size:.65rem;line-height:1;transition:transform .15s}
-#phosani .ph-start[open] .ph-start-chev{transform:rotate(180deg)}
-#phosani .ph-start-body{display:inline-block;margin-top:6px;padding:8px 10px;border:1px solid #3f2b39;border-radius:8px;background:#1a1219;text-align:left;max-width:100%;box-sizing:border-box}
-#phosani .ph-start-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#phosani .ph-start-row input{width:96px;padding:5px 8px;border-radius:6px;font-size:.82rem;font-variant-numeric:tabular-nums;box-sizing:border-box}
-#phosani .ph-start-row button{padding:5px 11px;border-radius:6px;border:1px solid #8a5b77;background:#2b1c2a;color:#f0dce5;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
-#phosani .ph-start-row button:hover{background:#3a2537}
-#phosani #ph-reset{margin-left:auto;border-color:transparent;background:none;color:#c98a96;font-weight:600;text-decoration:underline;text-underline-offset:2px}
-#phosani #ph-reset:hover:not(:disabled){background:none;color:#f0b9c2}
-#phosani #ph-reset:disabled{opacity:.6;cursor:default}
-#phosani .ph-start-info{margin:6px 0 0;color:#a893a1;font-size:.72rem;font-variant-numeric:tabular-nums}
-#phosani #ph-start-msg{margin:4px 0 0;font-size:.74rem;min-height:0}
-#phosani #ph-start-msg:empty{display:none}
 </style><style id="ph-kcadd-css">
 #phosani .ph-kcadd{margin:2px 0 14px;padding:0 0 14px;border:0;border-bottom:1px solid #3a2834;border-radius:0;background:none}
 #phosani .ph-equip-editor .ph-equip-grid input,#phosani .ph-kcadd-row select,#phosani .ph-kcadd-row input{border:1px solid transparent!important;background:#120d14!important;box-shadow:none!important}
@@ -3371,7 +3351,7 @@ window.OSRSLuck=(function(){
 #phosani .ph-kcadd .ph-pick-opt:hover,#phosani .ph-kcadd .ph-pick-opt.is-active{background:#32212f;outline:none}
 #phosani .ph-kcadd .ph-pick-opt[aria-selected="true"]{background:#3a2537;box-shadow:inset 3px 0 #b56b8d}
 </style><style id="ph-dry-last-css">#phosani #ph-dry-last .ph-dry-last-img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none}</style><style id="ph-log-css">
-#phosani .ph-log-drawer{margin:18px 0 6px;border:1px solid #563849;border-radius:12px;background:rgba(21,16,24,.5);overflow:hidden}
+#phosani .ph-log-drawer{margin:18px 0 16px;border:1px solid #563849;border-radius:12px;background:rgba(21,16,24,.5);overflow:hidden}
 #phosani .ph-log-drawer>summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:14px 16px;cursor:pointer;list-style:none;background:rgba(43,28,42,.55)}
 #phosani .ph-log-drawer>summary::-webkit-details-marker{display:none}
 #phosani .ph-log-drawer>summary:focus-visible{outline:2px solid #527c78;outline-offset:-2px}
@@ -3535,13 +3515,7 @@ window.OSRSLuck=(function(){
 <div class="grind-stat"><span>Tracked Uniques / Expected</span><b id="ph-ops-drops"><span id="ph-total-got">0</span> / <span id="ph-total-exp">0.00</span></b><small id="ph-overall">Lifetime totals</small></div>
 </div>
 <p class="grind-msg" id="ph-current-message" role="status"></p>
-<details class="ph-start" id="ph-start"><summary><span class="ph-start-title">Starting KC</span> <span class="ph-start-sum" id="ph-start-sum"></span><span class="ph-start-chev" aria-hidden="true">&#9662;</span></summary>
-<div class="ph-start-body">
-<div class="ph-start-row"><input id="ph-start-kc" type="number" min="0" max="100000000" step="1" inputmode="numeric" aria-label="Starting KC before tracking"/><button type="button" id="ph-start-save">Save</button><button type="button" id="ph-reset">Reset tracker</button></div>
-<p class="ph-start-info" id="ph-start-info"></p>
-<span id="ph-reset-desc" hidden></span>
-<p class="grind-msg" id="ph-start-msg" role="status"></p>
-</div></details>
+
 <section class="ph-dry-section" aria-labelledby="ph-dry-title">
 <h4 class="grind-heading" id="ph-dry-title">Dry Streak Analysis</h4>
 <div class="grind-stats ph-dry-grid">
@@ -3566,11 +3540,6 @@ window.OSRSLuck=(function(){
 <p class="ph-day-info" id="ph-day-info"></p>
 <p class="ph-day-msg" id="ph-day-msg" role="status"></p>
 </div>
-<section class="ph-analytics" aria-labelledby="ph-analytics-title">
-<div class="ph-analytics-heading"><div><h4 id="ph-analytics-title">Expected vs. Actual Uniques</h4><p>Cumulative uniques by kill count</p></div><div class="ph-analytics-legend"><span><i class="ph-legend-expected"></i>Expected</span><span><i class="ph-legend-actual"></i>Actual</span></div></div>
-<div class="ph-analytics-plot" id="ph-analytics-plot"><svg aria-label="Cumulative expected and actual uniques by Phosani's Nightmare kill count" id="ph-analytics-svg" role="img"></svg><div class="ph-analytics-tip" hidden id="ph-analytics-tip"></div></div>
-<div class="ph-analytics-footnote" id="ph-analytics-footnote" role="status">Log a session to see your progression.</div>
-</section>
 <details class="ph-log-drawer" id="ph-log-drawer"><summary><span class="ph-log-title">Log Session &amp; History</span><span class="ph-log-sub">Log kills, record uniques and review past sessions</span><span class="ph-log-caret" aria-hidden="true">&#9662;</span></summary>
 <div class="ph-log-body">
 <h4 class="grind-heading">Log Session</h4>
@@ -3600,6 +3569,11 @@ window.OSRSLuck=(function(){
 <p class="ph-hist-empty" id="ph-hist-empty" hidden>No sessions logged yet.</p>
 <div class="ph-hist-wrap" id="ph-hist-wrap"><table class="ph-hist-table"><thead><tr><th>Date</th><th class="c">Kills</th><th class="c">KC</th><th class="c">Unique Chance</th><th>Uniques</th><th class="c">Expected</th><th></th></tr></thead><tbody id="ph-hist-body"></tbody></table></div></div>
 </div></details>
+<section class="ph-analytics" aria-labelledby="ph-analytics-title">
+<div class="ph-analytics-heading"><div><h4 id="ph-analytics-title">Expected vs. Actual Uniques</h4><p>Cumulative uniques by kill count</p></div><div class="ph-analytics-legend"><span><i class="ph-legend-expected"></i>Expected</span><span><i class="ph-legend-actual"></i>Actual</span></div></div>
+<div class="ph-analytics-plot" id="ph-analytics-plot"><svg aria-label="Cumulative expected and actual uniques by Phosani's Nightmare kill count" id="ph-analytics-svg" role="img"></svg><div class="ph-analytics-tip" hidden id="ph-analytics-tip"></div></div>
+<div class="ph-analytics-footnote" id="ph-analytics-footnote" role="status">Log a session to see your progression.</div>
+</section>
 <input id="ph-kc" type="hidden" value="0"/>
 </div></section>
 <details class="ph-equip-card" id="ph-equip-card"><summary class="ph-equip-toggle"><span class="ph-equip-icon" id="ph-equip-icon" aria-hidden="true"></span><span class="ph-equip-name">Weapons &amp; Equipment</span><span class="ph-equip-desc">Collection progress, drop rates and owned totals</span><span class="ph-equip-chevron" aria-hidden="true">&#9662;</span></summary><div class="ph-equip-body"><div class="drop-list"><div class="ph-loot-group ph-weapons tob-drop-section"><div class="tob-group-head ph-group-head"><div class="tob-group-title">Weapons</div><button type="button" class="ph-equip-edit-btn" id="ph-equip-edit" aria-expanded="false" aria-controls="ph-equip-editor" aria-label="Edit owned uniques"><span aria-hidden="true">&#9998;</span> <span id="ph-equip-edit-label">Edit</span></button></div><div class="ph-equip-editor" id="ph-equip-editor" hidden>
@@ -4233,7 +4207,6 @@ function renderDry(){
  $('ph-dry-last-kc').textContent=last?'At '+fmt(last.kc)+' KC':(dry!==null?'None since tracking began':'');
  $('ph-dry-note').textContent=note;
  $('ph-dry-note').hidden=!note;
- renderStart();
   drawChart();renderHistory();
 }
 
@@ -4304,10 +4277,6 @@ function renderHistory(){
     save();applyJournalKC();renderDry();$('grind-msg').textContent='Deleted the session on '+r.date+'. Current KC: '+fmt(journalKC())+'.';
    });
    act.append(ed,dl);
-  }else if(r.t==='pre'){
-   const ed=mk('button','ph-hbtn','Edit');ed.type='button';
-   ed.addEventListener('click',()=>{const d=$('ph-start');d.open=true;d.scrollIntoView({block:'center',behavior:'smooth'});$('ph-start-kc').focus();});
-   act.append(ed);
   }
   const c=r.t==='day',p=r.t==='pre';
   tr.append(dateCell,td('c',txt(c||p?fmt(r.kills):'\u2014')),td('c',txt(c||p?fmt(r.start)+' \u2192 '+fmt(r.end):'\u2014')),td('c',txt(c?phPct(phChance(r.kills)):'\u2014')),uCell,td('c',txt(c||p?(r.kills*expectedPerKill).toFixed(2):'\u2014')),td('',act));
@@ -4508,12 +4477,6 @@ document.querySelectorAll('#phosani .drop-list').forEach(list=>{for(const ev of 
 function syncOverview(){
  $('ph-current-entry').value=String(Math.max(0,Number($('ph-kc').value)||0));
 }
-function renderStart(){
- const base=state.baseline,logged=Math.max(0,journalKC()-base),inp=$('ph-start-kc');
- if(document.activeElement!==inp)inp.value=String(base);
- $('ph-start-sum').textContent=fmt(base);
- $('ph-start-info').textContent=fmt(base)+' before tracking + '+fmt(logged)+' logged = '+fmt(journalKC())+' KC';
-}
 function setBaseline(nb){
  const old=state.baseline,delta=nb-old;if(!Number.isSafeInteger(nb)||nb<0||nb>100000000)return 'Enter a whole-number KC of 0 or more.';if(delta===0)return '';
  if(state.uniqueHistory.some(x=>x.kc<=old&&x.kc>nb))return 'A unique recorded before tracking sits above '+fmt(nb)+' KC. Remove it from Logged Uniques first.';
@@ -4560,26 +4523,7 @@ $('ph-day-save').addEventListener('click',saveDay);
 $('ph-day-clear').addEventListener('click',()=>{$('ph-day-kills').value='0';saveDay();});
 $('ph-day-kills').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveDay();}});
 $('ph-kc').addEventListener('input',()=>{render();syncOverview();});
-(function(){
- const who=window.PH_PLAYER==='ryan'?'Ryan':'Zach',sm=$('ph-start-msg'),inp=$('ph-start-kc');
- $('ph-reset').textContent='Reset';$('ph-reset').title='Reset '+who+'\u2019s tracker';
- $('ph-reset-desc').textContent='Clears '+who+'\u2019s KC, sessions, logged uniques and owned items. The other tracker isn\u2019t affected.';
- function saveStart(){const raw=inp.value.trim(),n=Number(raw);if(raw===''||!Number.isSafeInteger(n)||n<0){sm.textContent='Enter a whole-number KC of 0 or more.';return;}const err=setBaseline(n);if(err){sm.textContent=err;return;}inp.blur();renderStart();sm.textContent='Saved. Starting KC is '+fmt(n)+'.';}
- $('ph-start-save').addEventListener('click',saveStart);
- inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveStart();}});
- $('ph-reset').addEventListener('click',()=>{
-  if(!confirm('Reset '+who+'\u2019s Phosani tracker?\n\nThis clears '+who+'\u2019s KC, logged sessions, logged uniques and owned items. The other tracker is not affected. This can\u2019t be undone.'))return;
-  const ryan=window.PH_PLAYER==='ryan',kcKey=ryan?'phRyanKc':'phKc',dropKey=ryan?'phRyanDrop':'phDrop',rows=document.querySelectorAll('#phosani .drop-row').length;
-  try{
-   localStorage.setItem(KEY,JSON.stringify({entries:{},baseline:0,baselineDate:localDate(),goal:35,unique:null,uniqueHistory:[]}));
-   localStorage.setItem(kcKey,'0');for(let i=0;i<rows;i++)localStorage.setItem(dropKey+i,'0');
-  }catch(e){sm.textContent='Couldn\u2019t reset: browser storage is unavailable.';return;}
-  sm.textContent='Resetting\u2026';$('ph-reset').disabled=true;
-  // Wait for cloud sync to send the cleared values before reloading.
-  const c=window.OSRS_CLOUD,t0=Date.now();
-  (function wait(){if(c&&c.ready&&c.dirty&&c.dirty.size&&Date.now()-t0<10000)return setTimeout(wait,200);setTimeout(()=>location.reload(),c&&c.ready?1500:0);})();
- });
-})();
+
 if(hasJournal){applyJournalKC();}else{render();syncOverview();}
 pickDay(localDate(),false);
 selectedChartDay=null;root.querySelectorAll('#grind-bars .ph-day-col.is-sel').forEach(c=>c.classList.remove('is-sel'));
