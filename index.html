@@ -4347,7 +4347,6 @@ function drawChart(){
  });
  const owned=dropRows.reduce((t,r)=>t+Math.max(0,Math.floor(Number(r.querySelector('.ph-count').value)||0)),0),noKC=Math.max(0,owned-all.length);
  let note=fmt(endKC)+' KC \u00b7 '+expEnd.toFixed(2)+' expected uniques \u00b7 '+actEnd+' unique'+(actEnd===1?'':'s')+' plotted.';
- if(base>0)note+=' Tracking began at KC '+fmt(base)+'.';
  if(noKC)note+=' '+noKC+' owned unique'+(noKC===1?' has':'s have')+' no KC recorded and '+(noKC===1?'isn\u2019t':'aren\u2019t')+' plotted.';
  if(after.length)note+=' '+after.length+' logged unique'+(after.length===1?' is':'s are')+' above your current KC and not plotted.';
  phNote.textContent=note;
