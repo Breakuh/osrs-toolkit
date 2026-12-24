@@ -3464,8 +3464,9 @@ const raidPurpleSession = (()=>{
     const trigger=field('button',{type:'button',className:'raid-purple-image-trigger'});
     const menu=field('div',{className:'raid-purple-image-menu',hidden:true});
     const image=(name)=>{const img=document.createElement('img');img.alt='';img.className='raid-purple-image';if(iconMap.has(name))img.src=iconMap.get(name);else img.hidden=true;return img};
-    function render(){trigger.replaceChildren(image(select.value),document.createTextNode(select.selectedOptions[0]?.text||'Select an item'));}
+    function render(){trigger.replaceChildren(image(select.value),document.createTextNode(select.value?(select.selectedOptions[0]?.text||''):''));}
     for(const opt of select.options){
+     if(!opt.value)continue;
      const b=field('button',{type:'button',className:'raid-purple-image-option'});
      b.append(image(opt.value),document.createTextNode(opt.text));
      b.addEventListener('click',()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));render();menu.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();});
@@ -3484,7 +3485,7 @@ const raidPurpleSession = (()=>{
    none.checked=!drops.length;fields.replaceChildren();
    rows=(drops.length?drops:['']).map((drop,i)=>{
     const row=field('div',{className:'raid-purple-row'});
-    const [itemLabel,item]=select(drops.length>1?'Unique (purple) '+(i+1):'Unique (purple)','Select an item',drop&&!items.some(([id])=>id===drop)?[...items,[drop,drop]]:items,drop);
+    const [itemLabel,item]=select(drops.length>1?'Unique '+(i+1):'Unique','Select an item',drop&&!items.some(([id])=>id===drop)?[...items,[drop,drop]]:items,drop);
     const [whoLabel,who]=select('Received by',null,names,by[i]);
     if(!by[i])who.selectedIndex=-1;
     row.append(itemLabel,whoLabel);fields.append(row);return {item,who,whoLabel};
@@ -4292,7 +4293,7 @@ const itemNames=dropRows.map(row=>row.querySelector('.ph-drop-name').textContent
 const combatNames=new Set(dropRows.filter(row=>Number(row.dataset.slot)<8).map(row=>row.querySelector('.ph-drop-name').textContent.trim()));
 const isCombat=x=>!x.item||combatNames.has(x.item); // Legacy unnamed drops retain their historical meaning.
 const expectedPerKill=1/140+3/1600;
-for(const name of itemNames){const option=document.createElement('option');option.value=name;option.textContent=name;$('ph-unique-item').append(option);}
+{const blank=document.createElement('option');blank.value='';blank.textContent='';$('ph-unique-item').append(blank);}for(const name of itemNames){const option=document.createElement('option');option.value=name;option.textContent=name;$('ph-unique-item').append(option);}
 function normalizeUniques(o){
  const map=new Map(),legacy=o.unique;
  if(Number.isSafeInteger(legacy)&&legacy>=0&&legacy<=100000000)map.set(legacy,{kc:legacy,item:''});
@@ -4506,6 +4507,7 @@ function syncNoUniq(){uniqBox.disabled=noUniq.checked;}
 noUniq.addEventListener('change',()=>{if(noUniq.checked)pending.length=0;syncNoUniq();renderPending();$('ph-unique-msg').textContent='';});
 function addPending(){
  const msg=$('ph-unique-msg'),item=$('ph-unique-item').value,end=sessionEnd(),raw=$('grind-unique').value.trim(),kc=raw===''?end:Number(raw);
+ if(!item){msg.textContent='Choose a unique item.';return;}
  if(kc===null||!Number.isSafeInteger(kc)||kc<1){msg.textContent=raw===''?'Enter the kills for this session, or the KC this unique dropped at.':'Enter a whole-number KC of 1 or more.';return;}
  if(end!==null&&kc>end){msg.textContent='A unique can\u2019t be logged above your KC after this session ('+fmt(end)+').';return;}
  if(!item){msg.textContent='Choose the unique you received.';return;}
@@ -7119,7 +7121,7 @@ try{session=JSON.parse(localStorage.getItem(AUTH)||'null')}catch(e){}
  let items=[];
  function build(){
   menu.replaceChildren();items=[];
-  [...sel.options].forEach(o=>{
+  [...sel.options].filter(o=>o.value).forEach(o=>{
    const b=document.createElement('button'),sp=document.createElement('span'),src=iconFor(o.value);
    b.type='button';b.className='ph-pick-opt';b.setAttribute('role','option');b.dataset.name=o.value;b.tabIndex=-1;
    if(src){const im=new Image();im.alt='';im.src=src;b.append(im);}
@@ -7129,7 +7131,7 @@ try{session=JSON.parse(localStorage.getItem(AUTH)||'null')}catch(e){}
   });
  }
  function paint(){
-  const name=sel.value||(sel.options[0]&&sel.options[0].value)||'',opt=[...sel.options].find(o=>o.value===name);
+  const name=sel.value||'',opt=[...sel.options].find(o=>o.value===name);
   label.textContent=opt?opt.textContent:'';const src=iconFor(name);
   if(src){img.src=src;img.hidden=false;}else img.hidden=true;
   items.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.name===name)));
