@@ -7997,4 +7997,41 @@ paint();document.addEventListener('click',function(e){if(e.target.closest('[data
  new MutationObserver(()=>{build();paint();}).observe(sel,{childList:true});
  build();paint();
 })();
+</script><script>
+/* Live local-date rollover for raid and Phosani session logs. */
+(function(){
+ 'use strict';
+ const ids=['toa-ops-date','tobr-ops-date','coxr-ops-date','tfar-ops-date','grind-date','ph-day-date'];
+ const localToday=()=>{const d=new Date(),pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+ let lastToday=localToday();
+ const manuallyChosen=new Set();
+ const isEditing=id=>{
+   const raid=id.match(/^(toa|tobr|coxr|tfar)-ops-date$/);
+   if(!raid)return false;
+   const cancel=document.getElementById(raid[1]+'-ops-cancel-edit');
+   return !!(cancel&&!cancel.hidden);
+ };
+ ids.forEach(id=>{
+   const el=document.getElementById(id);if(!el)return;
+   el.addEventListener('input',e=>{if(e.isTrusted)manuallyChosen.add(id);});
+   el.addEventListener('change',e=>{if(e.isTrusted)manuallyChosen.add(id);});
+ });
+ function syncDates(){
+   const now=localToday();
+   for(const id of ids){
+     const el=document.getElementById(id);if(!el)continue;
+     el.max=now;
+     if(!manuallyChosen.has(id)&&!isEditing(id)&&(!el.value||el.value===lastToday))el.value=now;
+   }
+   lastToday=now;
+ }
+ // Refresh even when a browser tab has remained open overnight.
+ setInterval(syncDates,15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDates();});
+ window.addEventListener('focus',syncDates);
+ // Capture before existing submit/click handlers read the date.
+ document.addEventListener('submit',e=>{if(e.target&&/^(toa|tobr|coxr|tfar)-ops-form$/.test(e.target.id))syncDates();},true);
+ document.addEventListener('click',e=>{if(e.target.closest('#grind-save,#ph-day-save,#ph-day-clear'))syncDates();},true);
+ syncDates();
+})();
 </script></body></html>
