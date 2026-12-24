@@ -7929,4 +7929,45 @@ paint();document.addEventListener('click',function(e){if(e.target.closest('[data
  new MutationObserver(()=>{build();paint();}).observe(sel,{childList:true});
  build();paint();
 })();
+</script><style id="raid-purple-quickfix-style">
+/* Raid positions remain optional metadata, not part of the normal purple workflow. */
+#toa-ops .raid-position-label,#tobr-ops .raid-position-label,#coxr-ops .raid-position-label,#tfar-ops .raid-position-label{display:none!important}
+#toa-ops .raid-quick-save,#tobr-ops .raid-quick-save,#coxr-ops .raid-quick-save,#tfar-ops .raid-quick-save{margin-left:6px;background:#67428b;color:#fff;border:1px solid #b88ddd;border-radius:7px;padding:8px 12px;font-weight:750;cursor:pointer;white-space:normal}
+#toa-ops .raid-quick-save:hover,#tobr-ops .raid-quick-save:hover,#coxr-ops .raid-quick-save:hover,#tfar-ops .raid-quick-save:hover{background:#8054a9}
+#toa-ops .raid-quick-note,#tobr-ops .raid-quick-note,#coxr-ops .raid-quick-note,#tfar-ops .raid-quick-note{display:block;font-size:.76rem;color:#c9b7d8;margin-top:6px}
+</style><script id="raid-purple-quickfix">
+(function(){
+  // Use each raid's existing validated session persistence and render path.
+  for(const prefix of ['toa','tobr','coxr','tfar']){
+    const get=s=>document.getElementById(prefix+'-'+s);
+    const add=get('ops-adddrop'),form=get('ops-form'),item=get('ops-drop'),who=get('ops-by'),submit=get('ops-submit');
+    if(!add||!form||!item||!who||!submit)continue;
+    add.textContent='Stage purple';
+    const quick=document.createElement('button');quick.type='button';quick.className='raid-quick-save';quick.textContent='Add Purple & Save';
+    quick.title='Save the selected purple for the selected player immediately; raid # is optional.';
+    add.insertAdjacentElement('afterend',quick);
+    const note=document.createElement('small');note.className='raid-quick-note';note.textContent='Select the item and Zach or Ryan, then Add Purple & Save. No raid # needed. A new entry logs one completed raid.';
+    quick.insertAdjacentElement('afterend',note);
+    quick.addEventListener('click',()=>{
+      const msg=get('ops-msg');
+      if(!item.value||!['zach','ryan'].includes(who.value)){if(msg)msg.textContent='Choose an item and recipient.';return}
+      const editing=!!get('ops-cancel-edit')&&!get('ops-cancel-edit').hidden;
+      const chips=get('ops-chips');
+      if(!editing && chips && chips.querySelector('button[data-i]')){
+        if(msg)msg.textContent='You have staged drops. Save or clear that session first to avoid losing them.';return;
+      }
+      if(!editing){const count=get('ops-count');if(count)count.value='1';const deaths=get('ops-deaths');if(deaths)deaths.value='1';}
+      const last=document.getElementById(prefix==='toa'?'toa-last-drop-raid':prefix==='tobr'?'tobr-last-drop-raid':prefix==='coxr'?'coxr-last-drop-raid':'tfar-last-drop-raid');
+      if(last && !editing)last.value='';
+      // Existing add handler populates item, recipient and a null (optional) raid position.
+      add.click();
+      // Some raid trackers synchronize the no-uniques checkbox asynchronously.
+      setTimeout(()=>{
+        const none=get('ops-no-uniques');if(none&&none.checked){none.checked=false;none.dispatchEvent(new Event('change',{bubbles:true}))}
+        form.requestSubmit(submit);
+        if(msg && /Session logged\.|Session updated\./.test(msg.textContent))msg.textContent='Purple saved for '+(who.value==='zach'?'Zach':'Ryan')+'.';
+      },30);
+    });
+  }
+})();
 </script></body></html>
