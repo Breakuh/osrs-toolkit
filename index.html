@@ -3426,7 +3426,15 @@ window.OSRSLuck=(function(){
 #combat-achievements .ca-session-controls{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 4px}
 #combat-achievements .ca-session-controls button{min-height:38px}
 @media(max-width:540px){#combat-achievements .ca-session-task{grid-template-columns:auto minmax(0,1fr);gap:9px}#combat-achievements .ca-session-task .ca-completion-badge{grid-column:2;justify-self:start}#combat-achievements .ca-completion-badge{min-width:92px}}
-</style><style>#combat-achievements .ca-recent-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#combat-achievements .cax-recent-row{align-items:center;flex-wrap:wrap}#combat-achievements .ca-recent-actions button{font-size:11px;padding:5px 8px}</style><style id="raid-purple-session-style">
+</style><style>#combat-achievements .ca-recent-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#combat-achievements .cax-recent-row{align-items:center;flex-wrap:wrap}#combat-achievements .ca-recent-actions button{font-size:11px;padding:5px 8px}
+/* Keep completion dates in a consistent column, independent of task name length. */
+#combat-achievements .cax-recent-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 260px;column-gap:12px;align-items:center;flex-wrap:nowrap}
+#combat-achievements .cax-recent-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+#combat-achievements .cax-recent-row>span{justify-self:start;font-variant-numeric:tabular-nums}
+#combat-achievements .cax-recent-row .ca-recent-actions{justify-content:flex-end;flex-wrap:nowrap}
+@media(max-width:800px){#combat-achievements .cax-recent-row{grid-template-columns:minmax(0,1fr) 145px}#combat-achievements .cax-recent-row .ca-recent-actions{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}}
+@media(max-width:430px){#combat-achievements .cax-recent-row{grid-template-columns:minmax(0,1fr)}#combat-achievements .cax-recent-row>span{grid-column:1}#combat-achievements .cax-recent-row .ca-recent-actions{grid-column:1}}
+</style><style id="raid-purple-session-style">
 form .raid-purple-legacy,form .raid-purple-fields[hidden],form .raid-purple-row label[hidden]{display:none!important}
 form .raid-purple-control{grid-column:1/-1;min-width:0}
 form .raid-purple-fields{display:grid;gap:10px;margin-top:10px}
