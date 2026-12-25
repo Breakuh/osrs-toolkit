@@ -7863,13 +7863,24 @@ var CA_COMP={"Corporeal Beast Master": 10.9, "Gauntlet Speed-Chaser": 5.7, "Perf
 
 Object.assign(CA_COMP,{"No Pressure": 8.3, "Swimming in Venom": 21.4, "Araxxor Speed-Runner": 9.1, "Perfect Araxxor 2": 9.1, "Chambers of Xeric Grandmaster": 13.1, "Perfection of Crondis": 13.2, "I should see a doctor": 16, "Expert Tomb Raider": 14.4, "Zulrah Speed-Runner": 16, "Contract Choreographer": 13.8, "No Luck Required": 10.6, "Ash Collector": 10.3, "Egniol Diet II": 9.9, "Wolf Puncher II": 15.9, "Peach Conjurer": 5.6, "Corrupted Gauntlet Grandmaster": 27.1});
 function comp(t){return Object.prototype.hasOwnProperty.call(CA_COMP,t.name)?CA_COMP[t.name]:null}
+function caEncounterName(b){
+ // All modes of a raid belong to one raid rotation entry. Task IDs remain unchanged.
+ if(/^Chambers of Xeric(?::.*)?$/i.test(b))return 'Chambers of Xeric';
+ if(/^Theatre of Blood(?::.*)?$/i.test(b))return 'Theatre of Blood';
+ if(/^Tombs of Amascut(?::.*)?$/i.test(b))return 'Tombs of Amascut';
+ return b;
+}
 function sessions(){
- var groups={};TASKS.forEach(function(t){(groups[t.boss]||(groups[t.boss]=[])).push({t:t,sc:comp(t)===null?-1:comp(t),why:[]})});
+ var groups={},seen={};TASKS.forEach(function(t){
+  if(seen[t.id])return;seen[t.id]=true;
+  var key=caEncounterName(t.boss);
+  (groups[key]||(groups[key]=[])).push({t:t,sc:comp(t)===null?-1:comp(t),why:[]});
+ });
  return Object.values(groups).map(function(rows){
   var pending=rows.filter(function(r){return !isDone(r.t.id)});
   if(!pending.length)return null;
   pending.sort(function(a,b){return b.sc-a.sc||a.t.name.localeCompare(b.t.name)});
-  return {rows:pending,boss:pending[0].t.boss,grp:pending.some(function(r){return r.t.grp==='t'})?'t':pending[0].t.grp,score:pending[0].sc};
+  return {rows:pending,boss:caEncounterName(pending[0].t.boss),grp:pending.some(function(r){return r.t.grp==='t'})?'t':pending[0].t.grp,score:pending[0].sc};
  }).filter(Boolean).sort(function(a,b){return b.score-a.score||a.boss.localeCompare(b.boss)});
 }
 function ranked(){return sessions().reduce(function(out,g){return out.concat(g.rows)},[])}
