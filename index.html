@@ -8731,58 +8731,6 @@ paint();document.addEventListener('click',function(e){if(e.target.closest('[data
  new MutationObserver(()=>{build();paint();}).observe(sel,{childList:true});
  build();paint();
 })();
-</script>
-<script id="mk-ph-kcadd-pick-v1">
-(function(){
- 'use strict';
- const sel=document.getElementById('mk-ph-kcadd-item'),btn=document.getElementById('mk-ph-kcadd-pickbtn'),menu=document.getElementById('mk-ph-kcadd-menu'),img=document.getElementById('mk-ph-kcadd-img'),label=document.getElementById('mk-ph-kcadd-label'),wrap=document.getElementById('mk-ph-kcadd-pick');
- if(!sel||!btn||!menu)return;
- const rows=[...document.querySelectorAll('#maggot-king .ph-equipment-row')];
- const iconFor=name=>{const r=rows.find(x=>x.querySelector('.ph-item-name')&&x.querySelector('.ph-item-name').textContent.trim()===name),im=r&&r.querySelector('.ph-item-sprite');return im&&im.src?im.src:'';};
- let items=[];
- function build(){
-  menu.replaceChildren();items=[];
-  [...sel.options].forEach(o=>{
-   const b=document.createElement('button'),sp=document.createElement('span'),src=iconFor(o.value);
-   b.type='button';b.className='ph-pick-opt';b.setAttribute('role','option');b.dataset.name=o.value;b.tabIndex=-1;
-   if(src){const im=new Image();im.alt='';im.src=src;b.append(im);}
-   sp.textContent=o.textContent;b.append(sp);
-   b.addEventListener('click',()=>{choose(o.value);close(true);});
-   menu.append(b);items.push(b);
-  });
- }
- function paint(){
-  const name=sel.value||(sel.options[0]&&sel.options[0].value)||'',opt=[...sel.options].find(o=>o.value===name);
-  label.textContent=opt?opt.textContent:'';const src=iconFor(name);
-  if(src){img.src=src;img.hidden=false;}else img.hidden=true;
-  items.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.name===name)));
- }
- function choose(name){if(sel.value!==name){sel.value=name;sel.dispatchEvent(new Event('change',{bubbles:true}));}paint();}
- function open(){
-  if(!items.length)return;
-  menu.hidden=false;btn.setAttribute('aria-expanded','true');
-  const cur=items.find(b=>b.getAttribute('aria-selected')==='true')||items[0];
-  if(cur){items.forEach(b=>b.classList.toggle('is-active',b===cur));cur.scrollIntoView({block:'nearest'});}
- }
- function close(refocus){menu.hidden=true;btn.setAttribute('aria-expanded','false');items.forEach(b=>b.classList.remove('is-active'));if(refocus)btn.focus();}
- function move(d){
-  if(!items.length)return;
-  const i=Math.max(0,items.findIndex(b=>b.classList.contains('is-active'))),n=(i+d+items.length)%items.length;
-  items.forEach((b,k)=>b.classList.toggle('is-active',k===n));items[n].scrollIntoView({block:'nearest'});
- }
- btn.addEventListener('click',()=>menu.hidden?open():close(false));
- btn.addEventListener('keydown',e=>{
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(menu.hidden)open();else move(e.key==='ArrowDown'?1:-1);}
-  else if(e.key==='Enter'||e.key===' '){if(!menu.hidden){e.preventDefault();const a=items.find(b=>b.classList.contains('is-active'));if(a)choose(a.dataset.name);close(true);}}
-  else if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close(true);}
-  else if(e.key==='Tab')close(false);
- });
- document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#mk-ph-kcadd-pick'))close(false);});
- const edit=document.getElementById('mk-ph-equip-edit');if(edit)edit.addEventListener('click',()=>close(false));
- sel.addEventListener('change',paint);
- new MutationObserver(()=>{build();paint();}).observe(sel,{childList:true});
- build();paint();
-})();
 </script><script>
 /* Live local-date rollover for raid and Phosani session logs. */
 (function(){
@@ -9347,6 +9295,58 @@ $('mk-ph-day-toggle').addEventListener('click',()=>{const open=$('mk-ph-day-edit
  }
  new MutationObserver(paintMKCard).observe($('mk-goal-progress'),{childList:true});
  addEventListener('storage',paintMKCard);paintMKCard();
+})();
+</script>
+<script id="mk-ph-kcadd-pick-v1">
+(function(){
+ 'use strict';
+ const sel=document.getElementById('mk-ph-kcadd-item'),btn=document.getElementById('mk-ph-kcadd-pickbtn'),menu=document.getElementById('mk-ph-kcadd-menu'),img=document.getElementById('mk-ph-kcadd-img'),label=document.getElementById('mk-ph-kcadd-label'),wrap=document.getElementById('mk-ph-kcadd-pick');
+ if(!sel||!btn||!menu)return;
+ const rows=[...document.querySelectorAll('#maggot-king .ph-equipment-row')];
+ const iconFor=name=>{const r=rows.find(x=>x.querySelector('.ph-item-name')&&x.querySelector('.ph-item-name').textContent.trim()===name),im=r&&r.querySelector('.ph-item-sprite');return im&&im.src?im.src:'';};
+ let items=[];
+ function build(){
+  menu.replaceChildren();items=[];
+  [...sel.options].forEach(o=>{
+   const b=document.createElement('button'),sp=document.createElement('span'),src=iconFor(o.value);
+   b.type='button';b.className='ph-pick-opt';b.setAttribute('role','option');b.dataset.name=o.value;b.tabIndex=-1;
+   if(src){const im=new Image();im.alt='';im.src=src;b.append(im);}
+   sp.textContent=o.textContent;b.append(sp);
+   b.addEventListener('click',()=>{choose(o.value);close(true);});
+   menu.append(b);items.push(b);
+  });
+ }
+ function paint(){
+  const name=sel.value||(sel.options[0]&&sel.options[0].value)||'',opt=[...sel.options].find(o=>o.value===name);
+  label.textContent=opt?opt.textContent:'';const src=iconFor(name);
+  if(src){img.src=src;img.hidden=false;}else img.hidden=true;
+  items.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.name===name)));
+ }
+ function choose(name){if(sel.value!==name){sel.value=name;sel.dispatchEvent(new Event('change',{bubbles:true}));}paint();}
+ function open(){
+  if(!items.length)return;
+  menu.hidden=false;btn.setAttribute('aria-expanded','true');
+  const cur=items.find(b=>b.getAttribute('aria-selected')==='true')||items[0];
+  if(cur){items.forEach(b=>b.classList.toggle('is-active',b===cur));cur.scrollIntoView({block:'nearest'});}
+ }
+ function close(refocus){menu.hidden=true;btn.setAttribute('aria-expanded','false');items.forEach(b=>b.classList.remove('is-active'));if(refocus)btn.focus();}
+ function move(d){
+  if(!items.length)return;
+  const i=Math.max(0,items.findIndex(b=>b.classList.contains('is-active'))),n=(i+d+items.length)%items.length;
+  items.forEach((b,k)=>b.classList.toggle('is-active',k===n));items[n].scrollIntoView({block:'nearest'});
+ }
+ btn.addEventListener('click',()=>menu.hidden?open():close(false));
+ btn.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(menu.hidden)open();else move(e.key==='ArrowDown'?1:-1);}
+  else if(e.key==='Enter'||e.key===' '){if(!menu.hidden){e.preventDefault();const a=items.find(b=>b.classList.contains('is-active'));if(a)choose(a.dataset.name);close(true);}}
+  else if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close(true);}
+  else if(e.key==='Tab')close(false);
+ });
+ document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#mk-ph-kcadd-pick'))close(false);});
+ const edit=document.getElementById('mk-ph-equip-edit');if(edit)edit.addEventListener('click',()=>close(false));
+ sel.addEventListener('change',paint);
+ new MutationObserver(()=>{build();paint();}).observe(sel,{childList:true});
+ build();paint();
 })();
 </script>
 </body></html>
